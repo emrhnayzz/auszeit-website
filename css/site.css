@@ -364,7 +364,14 @@ body:not(.s-karte) .zweiter{display:block}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start;gap:48px}
 .feiern .h2{margin-bottom:18px}
 .feiern p{max-width:52ch}
-.fzahl{display:flex;align-items:baseline;gap:0 14px;margin:30px 0 0;padding-top:20px;border-top:3px solid var(--plum)}
+.fbild{display:flex;align-items:center;margin:12px -16px -8px;padding:18px 16px 30px;overflow-x:auto;scrollbar-width:none;container-type:inline-size}   /* drei Abzüge in einer Reihe; reicht der Platz nicht, lässt sich die Reihe zur Seite schieben */
+.fbild::-webkit-scrollbar{display:none}
+.fbild .abzug{height:clamp(96px,calc(29cqw + 6px),178px);box-shadow:0 16px 24px -14px rgba(33,21,15,.5),0 2px 5px rgba(33,21,15,.16)}
+.fbild .abzug+.abzug{margin-left:-14px}
+.fbild .abzug:nth-child(1){--dreh:-4deg;z-index:2}
+.fbild .abzug:nth-child(2){--dreh:2.5deg}
+.fbild .abzug:nth-child(3){--dreh:-2deg}
+.fzahl{display:flex;align-items:baseline;gap:0 14px;margin:22px 0 0;padding-top:20px;border-top:3px solid var(--plum)}
 .fzahl small{font-size:17px;font-weight:600}
 .fzahl b{font-family:var(--font-head);font-weight:800;font-size:clamp(72px,9vw,128px);line-height:.8;letter-spacing:-.05em;color:var(--plum);font-variant-numeric:tabular-nums}
 .fzahl span{max-width:11ch;font-weight:600;line-height:1.25}
@@ -392,12 +399,17 @@ body:not(.s-karte) .zweiter{display:block}
 .ueber .h2{margin-bottom:24px;font-size:clamp(34px,4.6vw,64px)}
 .ueber p{max-width:54ch;margin:0 0 14px;color:rgba(251,246,238,.8)}
 .ueber .sig{margin-top:22px;color:var(--hell)}
-.ubild{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ubild figure{position:relative;margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:22px;background:#2a1b14;box-shadow:0 34px 60px -34px #000}
-.ubild figure:first-child{grid-column:1/-1;aspect-ratio:3/2;border-radius:26px}
-.ubild img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .7s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.ubild img.in{opacity:1;transform:none}
-.ubild figure:first-child img{object-position:50% 42%}
+/* Fotos vom Lokal: Abzüge auf Papier, über die Abschnitte verteilt. --r = Seitenverhältnis des Fotos, --dreh = Schräglage */
+.abzug{position:relative;display:block;flex:none;aspect-ratio:var(--r);margin:0;padding:7px;border:0;border-radius:4px;background:linear-gradient(#d8ccb9,#d8ccb9) content-box,var(--papier);box-shadow:0 24px 34px -20px rgba(0,0,0,.6),0 2px 5px rgba(0,0,0,.18);rotate:var(--dreh,0deg);cursor:zoom-in;transition:rotate .5s cubic-bezier(.2,.7,.2,1),scale .5s cubic-bezier(.2,.7,.2,1)}
+.abzug img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:2px;opacity:0;transition:opacity .7s}
+.abzug img.in{opacity:1}
+.abzug:focus-visible{outline:3px solid var(--lila);outline-offset:4px}
+@media (hover:hover){.abzug:hover{rotate:0deg;scale:1.04;z-index:5}}
+.ubild{position:relative;aspect-ratio:100/96}   /* drei Abzüge, lose übereinandergelegt */
+.ubild .abzug{position:absolute}
+.ubild .abzug:nth-child(1){left:0;top:9%;width:82%;--dreh:-2deg}
+.ubild .abzug:nth-child(2){right:0;top:0;width:27%;--dreh:4deg;z-index:1}
+.ubild .abzug:nth-child(3){right:4%;bottom:0;width:34%;--dreh:-5deg;z-index:2}
 .band{position:relative;margin-top:88px;padding:20px 0 24px;overflow:hidden;border-block:1px solid rgba(251,246,238,.14);white-space:nowrap}
 .band div{display:inline-flex;animation:band 70s linear infinite}
 .band span{display:inline-flex;align-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:clamp(40px,6.2vw,88px);line-height:1.1}
@@ -424,8 +436,8 @@ body:not(.s-karte) .zweiter{display:block}
 
 /* Anfahrt & Zeiten: eine dunkle Tafel – links Adresse und Anruf, rechts die Woche */
 .besuch{padding:76px 0 70px}
-.tafel{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:48px;padding:clamp(30px,4.6vw,64px);overflow:hidden;border-radius:32px;background:var(--nacht);color:var(--hell)}
-.tafel::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:var(--streifen)}
+.tafel{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:48px;--tp:clamp(30px,4.6vw,64px);padding:var(--tp);overflow:hidden;border-radius:32px;background:var(--nacht);color:var(--hell)}
+.tafel::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:8px;background:var(--streifen)}
 .tafel::after{content:"";position:absolute;inset:0;background:radial-gradient(46% 60% at 0 100%,rgba(119,10,98,.4),transparent 72%);pointer-events:none}
 .tafel>*{position:relative;z-index:1}
 .tafel .eyebrow{color:var(--lila)}
@@ -437,6 +449,21 @@ body:not(.s-karte) .zweiter{display:block}
 .btn.hell{border-color:rgba(251,246,238,.5);color:var(--hell)}
 @media (hover:hover){.btn.hell:hover{border-color:var(--hell);background:var(--hell);color:#21150f}}
 .tafel .fine{max-width:46ch;margin-top:14px;color:rgba(251,246,238,.6)}
+/* das Haus von außen: füllt den linken Rand der Tafel, damit man es vor Ort wiedererkennt */
+.bbild .abzug{width:100%;height:100%;aspect-ratio:auto;padding:0;overflow:hidden;border-radius:0;background:#2a1b14;box-shadow:none;rotate:none}
+.bbild .abzug img{position:absolute;inset:0;border-radius:0;object-position:80% 50%;transition:opacity .7s,scale 1.2s cubic-bezier(.2,.7,.2,1)}
+.bbild .abzug:focus-visible{outline-offset:-5px}
+@media (hover:hover){.bbild .abzug:hover{scale:none}.bbild .abzug:hover img{scale:1.05}}
+@media (min-width:981px){
+  .tafel{grid-template-columns:minmax(0,.6fr) minmax(0,1.1fr) minmax(0,.9fr);gap:40px}
+  .tafel .h2{font-size:clamp(34px,4.3vw,62px)}
+  .bbild{align-self:stretch;margin:calc(-1*var(--tp)) 0 calc(-1*var(--tp)) calc(-1*var(--tp))}
+}
+@media (min-width:981px) and (max-width:1139px){.tafel{grid-template-columns:minmax(0,.42fr) minmax(0,1fr) minmax(0,.95fr);gap:28px}}   /* schmaler Rechner: das Foto wird zum Streifen, die Zeiten bleiben einzeilig */
+@media (max-width:980px){
+  .bbild{height:min(340px,54vw);margin:calc(-1*var(--tp)) calc(-1*var(--tp)) 0}
+  .bbild .abzug img{object-position:50% 40%}
+}
 .bzeit{padding:22px 20px;border-radius:22px;background:rgba(251,246,238,.07)}
 .bzeit h3{margin:0 8px 10px;font-family:var(--font-head);font-weight:800;font-size:22px;line-height:1.15}
 .bzeit table,.bzeit tbody{display:block;font-variant-numeric:tabular-nums}
@@ -542,9 +569,9 @@ body:not(.s-karte) .zweiter{display:block}
   .haus{padding:18px 0 48px}
   .ueber{padding-top:62px}
   .ugrid{gap:34px}
-  .ubild{gap:10px}
-  .ubild figure{border-radius:16px}
-  .ubild figure:first-child{border-radius:20px}
+  .abzug{padding:5px}
+  .fbild{margin:8px -20px -6px;padding:16px 20px 28px}
+  .fbild .abzug{height:clamp(150px,calc(29cqw + 6px),178px)}
   .band{margin-top:54px;padding:14px 0 16px}
   .fakten{grid-template-columns:1fr 1fr;gap:26px 0;padding:34px 0 54px}
   .fakten div{padding:0 16px 0 18px}
@@ -554,6 +581,7 @@ body:not(.s-karte) .zweiter{display:block}
   .papier::before{margin:-24px -18px 2px}
   .besuch{padding:48px 0 44px}
   .tafel{gap:26px;padding:34px 20px 22px;border-radius:26px}
+  .bbild{margin:-34px -20px 0}
   .bzeit{padding:0;background:none}
   .bzeit h3{margin-left:0}
   .bzeit tr{padding:9px 8px;font-size:15px}
@@ -579,3 +607,13 @@ body:not(.s-karte) .zweiter{display:block}
   .sprache a{min-width:32px;height:32px}
 }
 @media (max-width:340px){.logo .lg-s{display:none}.logo{height:24px}.pill{gap:4px;padding:6px 7px;font-size:12px}}   /* sehr schmal: Schriftzug und Emblem, ohne Streifen */
+/* ---------- Großansicht eines Fotos ---------- */
+.gross{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(25,16,12,.92);overflow:hidden;cursor:zoom-out}
+.gross[open]{display:grid;place-items:center}
+.gross::backdrop{background:none}
+.gross img{display:block;width:min(calc(100vw - 44px),calc((100vh - 110px)*var(--r)),calc(var(--w)*1px));height:auto;aspect-ratio:var(--r);max-width:none;object-fit:cover;border-radius:3px;background:#2a1b14;box-shadow:0 0 0 9px var(--papier),0 40px 90px rgba(0,0,0,.6)}
+.gross-zu{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:46px;height:46px;padding:0 0 3px;border:1px solid rgba(251,246,238,.4);border-radius:50%;background:rgba(25,16,12,.6);color:var(--hell);font-size:26px;line-height:1}
+@supports (height:100dvh){
+  .gross{height:100dvh}
+  .gross img{width:min(calc(100vw - 44px),calc((100dvh - 110px)*var(--r)),calc(var(--w)*1px))}
+}

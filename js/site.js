@@ -13,7 +13,7 @@ function statisch() {
 // ---------- Bilder ----------
 // Jedes Foto liegt zweimal vor: klein (img/klein/) für Kacheln, Karten und Handy, groß (img/) für große Flächen.
 // Gezeigt wird zuerst die kleine Fassung; die große kommt nach, wenn die Fläche sie braucht (bildLaden, coverSet).
-const FOTOS = ['pizza', 'burger', 'pide', 'calzone', 'frueh', 'kaffee', 'nudeln', 'schnitzel', 'extras', 'hollandaise', 'pizzabroetchen', 'rollos', 'ueberbacken', 'snacks', 'soft', 'alkohol', 'lokal-aussen', 'lokal-terrasse', 'lokal-kaffee'];
+const FOTOS = ['pizza', 'burger', 'pide', 'calzone', 'frueh', 'kaffee', 'nudeln', 'schnitzel', 'extras', 'hollandaise', 'pizzabroetchen', 'rollos', 'ueberbacken', 'snacks', 'soft', 'alkohol', 'lokal-terrasse', 'lokal-kaffee', 'lokal-tresen', 'lokal-lahmacun', 'lokal-sommer', 'lokal-winter', 'lokal-weihnachten'];
 const BILD = Object.fromEntries(FOTOS.map(n => [`img/${n}.avif`, `img/klein/${n}.avif`]));   // großes Bild → kleine Fassung
 const ohneAvif = url => url.replace(/\.avif$/, '.jpg');   // für Browser, die AVIF nicht lesen
 const LOGO = 'img/logo.webp';
@@ -604,7 +604,7 @@ function texte() {
   const worte = [L('essen', 'eat'), L('trinken', 'drink'), L('einkaufen', 'shop')], halb = Array.from({ length: 18 }, (_, i) => `<span>${worte[i % 3]}</span>`).join('');
   $('band').innerHTML = `<div>${halb}${halb}</div>`;   // zweimal dieselbe Reihe: läuft die erste aus dem Bild, steht die zweite an ihrer Stelle
   $('bst').textContent = st.label;
-  [L('Aus:Zeit am Marktplatz in Rüthen', 'Aus:Zeit on the market square in Rüthen'), L('Terrasse vor dem Eingang', 'Terrace by the entrance'), L('Kaffee und Kuchen auf der Terrasse', 'Coffee and cake on the terrace')].forEach((text, i) => { $('ubild').children[i].firstChild.alt = text; });
+  document.querySelectorAll('.abzug').forEach(k => { const text = FOTOTEXT[k.dataset.foto]; k.firstChild.alt = L(text[0], text[1]); });
 
   // Gerichte, die „Aus Zeit“ im Namen tragen. Jede Karte zeigt das Titelbild ihrer Rubrik (Symbolfoto); ein Tipp auf das Bild springt zur Rubrik.
   $('haus').innerHTML = [[26, PIZZA_COVER], [41, CALZONE_COVER], [92, SCHNITZEL_COVER], [111, NUDELN_COVER]].map(([nr, bild]) => {
@@ -677,10 +677,59 @@ function hausBilder() {
   $('haus').querySelectorAll('img[data-src]').forEach(bildLaden);
 }
 new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); hausBilder(); } }).observe($('haus'));
-// Über uns: drei Fotos vom Lokal – das Haus am Markt, die Terrasse, Kaffee und Kuchen. Sie laden, sobald der Abschnitt näher kommt.
-const UBILD = ['lokal-aussen', 'lokal-terrasse', 'lokal-kaffee'];
-$('ubild').innerHTML = UBILD.map(n => `<figure><img alt="" data-src="img/${n}.avif"></figure>`).join('');
-new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $('ubild').querySelectorAll('img').forEach(bildLaden); } }, { rootMargin: '300px 0px' }).observe($('ubild'));
+// Fotos vom Lokal: nicht als Galerie an einer Stelle, sondern als Abzüge über die Abschnitte verteilt – bei „Über uns“,
+// bei den Feiern und an der Anfahrt. Sie laden, sobald ihr Abschnitt näher kommt. Je Foto: Name, Breite, Höhe.
+const ABZUG = {
+  ubild: [['lokal-tresen', 1440, 1072], ['lokal-weihnachten', 1210, 1600], ['lokal-winter', 1218, 1600]],
+  fbild: [['lokal-lahmacun', 1210, 1598], ['lokal-terrasse', 1600, 1200], ['lokal-kaffee', 1600, 1200]],
+  bbild: [['lokal-sommer', 1198, 1598]]
+};
+const FOTOTEXT = {
+  'lokal-tresen': ['Herzlicher Empfang am Tresen vor der bunt gestreiften Wand', 'A warm welcome at the counter in front of the striped wall'],
+  'lokal-weihnachten': ['Gastraum mit Weihnachtsbaum', 'Dining room with Christmas tree'],
+  'lokal-winter': ['Cappuccino mit Lachgesicht im Schnee vor Aus:Zeit', 'Cappuccino with a smiley in the snow outside Aus:Zeit'],
+  'lokal-lahmacun': ['Frisch aus der Küche: Lahmacun und Salat', 'Fresh from the kitchen: lahmacun and salad'],
+  'lokal-terrasse': ['Terrasse vor dem Eingang', 'Terrace by the entrance'],
+  'lokal-kaffee': ['Kaffee und Kuchen auf der Terrasse', 'Coffee and cake on the terrace'],
+  'lokal-sommer': ['Aus:Zeit von außen mit Terrasse im Sommer', 'Aus:Zeit from outside with its terrace in summer']
+};
+Object.entries(ABZUG).forEach(([id, fotos]) => {
+  const ort = $(id);
+  ort.innerHTML = fotos.map(([n, w, h]) => `<button class="abzug" type="button" data-foto="${n}" data-breite="${w}" style="--r:${w}/${h}"><img alt="" data-src="img/${n}.avif"></button>`).join('');
+  new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); ort.querySelectorAll('img').forEach(bildLaden); } }, { rootMargin: '300px 0px' }).observe(ort);
+});
+// Großansicht: Ein Klick auf einen Abzug zeigt das Foto groß. Ein weiterer Klick, × oder Esc schließt sie wieder.
+const gross = $('gross'), grossBild = $('gross-bild');
+function grossZeigen(knopf) {
+  if (!gross.showModal) return;
+  const n = knopf.dataset.foto, vorschau = knopf.firstChild;
+  gross.dataset.foto = n;
+  grossBild.style.setProperty('--r', knopf.style.getPropertyValue('--r'));
+  grossBild.style.setProperty('--w', knopf.dataset.breite);
+  grossBild.alt = vorschau.alt;
+  grossBild.src = vorschau.currentSrc || ohneAvif(vorschau.dataset.src);   // erst die Fassung, die schon geladen ist …
+  const g = new Image();                                                     // … dann das große Foto
+  g.onload = () => { if (gross.dataset.foto === n) grossBild.src = g.src; };
+  g.onerror = () => { g.onerror = null; g.src = `img/${n}.jpg`; };
+  g.src = `img/${n}.avif`;
+  gross.showModal();
+  if (calm || !gross.animate) return;
+  gross.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' });
+  grossBild.animate({ transform: ['scale(.93)', 'none'] }, { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+function grossZu() {
+  if (!gross.open || gross.dataset.zu) return;
+  if (calm || !gross.animate) { gross.close(); return; }
+  gross.dataset.zu = 1;
+  const aus = gross.animate({ opacity: [1, 0] }, { duration: 180, easing: 'ease-in', fill: 'forwards' });
+  const ende = () => { delete gross.dataset.zu; gross.close(); aus.cancel(); };
+  aus.finished.then(ende, ende);
+}
+document.addEventListener('click', e => { const knopf = e.target.closest('.abzug'); if (knopf) grossZeigen(knopf); });
+gross.addEventListener('click', grossZu);
+gross.addEventListener('cancel', e => { e.preventDefault(); grossZu(); });   // Esc blendet genauso aus wie ein Klick
+gross.addEventListener('wheel', e => e.preventDefault(), { passive: false });   // die Seite dahinter bleibt stehen
+gross.addEventListener('touchmove', e => { if (e.touches.length < 2) e.preventDefault(); }, { passive: false });   // mit zwei Fingern lässt sich das Foto weiter vergrößern
 if (!(navigator.connection && navigator.connection.saveData)) {
   const spaeter = () => setTimeout(hausBilder, 3000);
   if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter);

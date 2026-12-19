@@ -36,4 +36,4 @@ Danach <http://localhost:8000> öffnen.
 
 ## Bildnachweise
 
-Die Fotos im Abschnitt „Über uns“ zeigen das Lokal und stammen von Aus:Zeit. Alle anderen Fotos stammen von [Unsplash](https://unsplash.com) (Unsplash-Lizenz) und sind teils bearbeitet. Es sind Symbolfotos: Sie zeigen nicht die Gerichte des Hauses. Die Quellen der Titelbilder stehen als Kommentar in `js/site.js`.
+Die Fotos vom Lokal (bei „Über uns“, bei den Feiern und an der Anfahrt) stammen von Aus:Zeit. Alle anderen Fotos stammen von [Unsplash](https://unsplash.com) (Unsplash-Lizenz) und sind teils bearbeitet. Es sind Symbolfotos: Sie zeigen nicht die Gerichte des Hauses. Die Quellen der Titelbilder stehen als Kommentar in `js/site.js`.

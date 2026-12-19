@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/site.css?v=7">
 </head>
 <body>
 
@@ -96,6 +96,7 @@
       <h2 class="h2" data-en="Room for get-togethers and special occasions.">Raum für Begegnungen und besondere Anlässe.</h2>
       <p data-en="With around 60 seats indoors and outdoors, we offer the right setting for relaxed get-togethers, family celebrations and events. We are happy to talk through your wishes in person.">Mit rund 60 Sitzplätzen im Innen- und Außenbereich bieten wir den passenden Rahmen für gemütliche Treffen, Familienfeiern und Veranstaltungen. Gerne besprechen wir Ihre Wünsche persönlich.</p>
       <p data-en="We are also here for you in difficult moments: after a funeral service we host a reception with coffee and cake for your guests.">Auch in schweren Momenten sind wir für Sie da: Nach einer Trauerfeier richten wir für Ihre Trauergesellschaft einen Trauerkaffee mit Kaffee und Kuchen aus.</p>
+      <div class="fbild" id="fbild"></div>
       <p class="fzahl"><small data-en="around">rund</small><b data-z="60">60</b><span data-en="seats indoors and outdoors">Plätze innen und außen</span></p>
     </div>
     <form id="form" class="papier auf">
@@ -111,6 +112,7 @@
   </div></section>
 
   <section class="besuch" id="besuch"><div class="wrap"><div class="tafel auf">
+    <div class="bbild" id="bbild"></div>
     <div>
       <p class="eyebrow" data-en="Find us &amp; hours">Anfahrt &amp; Zeiten</p>
       <h2 class="h2" id="addr"></h2>
@@ -130,10 +132,15 @@
   <button type="button" id="dopen"><span><span data-en="List">Zettel</span><b id="dcount">0</b></span><span id="dsum"></span></button>
 </nav>
 
-<script src="js/menu.js?v=6"></script>
-<script src="js/az.js?v=6"></script>
-<script src="js/en.js?v=6"></script>
-<script src="js/food.js?v=6"></script>
-<script src="js/site.js?v=6"></script>
+<dialog class="gross" id="gross" aria-label="Foto" data-en-label="Photo">
+  <button class="gross-zu" type="button" aria-label="Schließen" data-en-label="Close">×</button>
+  <img id="gross-bild" alt="">
+</dialog>
+
+<script src="js/menu.js?v=7"></script>
+<script src="js/az.js?v=7"></script>
+<script src="js/en.js?v=7"></script>
+<script src="js/food.js?v=7"></script>
+<script src="js/site.js?v=7"></script>
 </body>
 </html>
