@@ -698,12 +698,13 @@ Object.entries(ABZUG).forEach(([id, fotos]) => {
   ort.innerHTML = fotos.map(([n, w, h]) => `<button class="abzug" type="button" data-foto="${n}" data-breite="${w}" style="--r:${w}/${h}"><img alt="" data-src="img/${n}.avif"></button>`).join('');
   new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); ort.querySelectorAll('img').forEach(bildLaden); } }, { rootMargin: '300px 0px' }).observe(ort);
 });
-// Großansicht: Ein Klick auf einen Abzug zeigt das Foto groß. Ein weiterer Klick, × oder Esc schließt sie wieder.
+// Großansicht: Ein Klick auf einen Abzug zeigt das Foto groß. Von dort geht es mit Wischen, den Pfeilen oder den
+// Pfeiltasten zum nächsten Foto; ein Klick daneben, × oder Esc schließt die Ansicht wieder.
 const gross = $('gross'), grossBild = $('gross-bild');
-function grossZeigen(knopf) {
-  if (!gross.showModal) return;
-  const n = knopf.dataset.foto, vorschau = knopf.firstChild;
-  gross.dataset.foto = n;
+const abzuege = () => [...document.querySelectorAll('.abzug')];
+function grossSetzen(knopf) {
+  const alle = abzuege(), n = knopf.dataset.foto, vorschau = knopf.firstChild;
+  gross.dataset.foto = gross.dataset.ziel = n;
   grossBild.style.setProperty('--r', knopf.style.getPropertyValue('--r'));
   grossBild.style.setProperty('--w', knopf.dataset.breite);
   grossBild.alt = vorschau.alt;
@@ -712,10 +713,36 @@ function grossZeigen(knopf) {
   g.onload = () => { if (gross.dataset.foto === n) grossBild.src = g.src; };
   g.onerror = () => { g.onerror = null; g.src = `img/${n}.jpg`; };
   g.src = `img/${n}.avif`;
+  $('gross-zahl').textContent = `${alle.indexOf(knopf) + 1} / ${alle.length}`;
+}
+function grossZeigen(knopf) {
+  if (!gross.showModal) return;
+  abzuege().forEach(k => bildLaden(k.firstChild));   // die Nachbarn stehen bereit, bevor jemand weiterblättert
+  grossBild.style.translate = '';
+  grossSetzen(knopf);
   gross.showModal();
   if (calm || !gross.animate) return;
   gross.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' });
   grossBild.animate({ transform: ['scale(.93)', 'none'] }, { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+// d = 1: nächstes Foto, d = -1: voriges; nach dem letzten kommt wieder das erste. von = wie weit der Finger das Foto schon gezogen hat
+let grossNr = 0;
+async function grossWeiter(d, von) {
+  const alle = abzuege(), neu = alle[(alle.findIndex(k => k.dataset.foto === gross.dataset.ziel) + d + alle.length) % alle.length];
+  gross.dataset.ziel = neu.dataset.foto;   // schnell hintereinander geblättert: jeder Schritt zählt, gezeigt wird nur das letzte Ziel
+  const nr = ++grossNr;
+  grossBild.getAnimations().forEach(a => a.cancel());
+  grossBild.style.translate = '';
+  if (calm || !grossBild.animate) { grossSetzen(neu); return; }
+  const weg = -d * Math.min(innerWidth * .5, 260);
+  const aus = grossBild.animate({ translate: [`${von || 0}px 0`, `${weg}px 0`], opacity: [1, 0] }, { duration: 170, easing: 'ease-in', fill: 'forwards' });
+  await aus.finished.catch(() => {});
+  if (nr !== grossNr) return;
+  grossSetzen(neu);
+  await Promise.race([grossBild.decode ? grossBild.decode().catch(() => {}) : 0, new Promise(r => setTimeout(r, 400))]);   // erst zeigen, wenn das neue Foto da ist
+  if (nr !== grossNr) return;
+  aus.cancel();
+  grossBild.animate({ translate: [`${-weg * .6}px 0`, '0px 0'], opacity: [0, 1] }, { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 function grossZu() {
   if (!gross.open || gross.dataset.zu) return;
@@ -726,10 +753,35 @@ function grossZu() {
   aus.finished.then(ende, ende);
 }
 document.addEventListener('click', e => { const knopf = e.target.closest('.abzug'); if (knopf) grossZeigen(knopf); });
-gross.addEventListener('click', grossZu);
+gross.addEventListener('click', e => {
+  const pfeil = e.target.closest('.gross-pfeil');
+  if (pfeil) grossWeiter(+pfeil.dataset.d);
+  else if (Date.now() - wisch.zeit > 400) grossZu();   // ein Wisch ist kein Klick
+});
 gross.addEventListener('cancel', e => { e.preventDefault(); grossZu(); });   // Esc blendet genauso aus wie ein Klick
+gross.addEventListener('keydown', e => { if (e.key === 'ArrowRight') grossWeiter(1); else if (e.key === 'ArrowLeft') grossWeiter(-1); });
 gross.addEventListener('wheel', e => e.preventDefault(), { passive: false });   // die Seite dahinter bleibt stehen
-gross.addEventListener('touchmove', e => { if (e.touches.length < 2) e.preventDefault(); }, { passive: false });   // mit zwei Fingern lässt sich das Foto weiter vergrößern
+// Wischen: Das Foto folgt dem Finger; weit genug gezogen, kommt das nächste, sonst federt es zurück. Zwei Finger vergrößern wie gewohnt.
+const wisch = { x: null, y: 0, dx: 0, quer: false, zeit: 0 };
+gross.addEventListener('touchstart', e => {
+  wisch.x = e.touches.length === 1 && !e.target.closest('button') ? e.touches[0].clientX : null;
+  wisch.y = e.touches[0].clientY; wisch.dx = 0; wisch.quer = false;
+}, { passive: true });
+gross.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) { wisch.x = null; grossBild.style.translate = ''; return; }
+  e.preventDefault();
+  if (wisch.x == null) return;
+  wisch.dx = e.touches[0].clientX - wisch.x;
+  if (!wisch.quer && Math.abs(wisch.dx) > 8 && Math.abs(wisch.dx) > Math.abs(e.touches[0].clientY - wisch.y)) wisch.quer = true;
+  if (wisch.quer) grossBild.style.translate = `${wisch.dx}px 0`;
+}, { passive: false });
+gross.addEventListener('touchend', () => {
+  if (wisch.x == null || !wisch.quer) { wisch.x = null; return; }
+  wisch.x = null; wisch.zeit = Date.now();
+  if (Math.abs(wisch.dx) > 56) { grossWeiter(wisch.dx < 0 ? 1 : -1, wisch.dx); return; }
+  grossBild.style.translate = '';
+  if (!calm && grossBild.animate) grossBild.animate({ translate: [`${wisch.dx}px 0`, '0px 0'] }, { duration: 220, easing: 'ease-out' });
+});
 if (!(navigator.connection && navigator.connection.saveData)) {
   const spaeter = () => setTimeout(hausBilder, 3000);
   if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter);

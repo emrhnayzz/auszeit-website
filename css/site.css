@@ -607,13 +607,26 @@ body:not(.s-karte) .zweiter{display:block}
   .sprache a{min-width:32px;height:32px}
 }
 @media (max-width:340px){.logo .lg-s{display:none}.logo{height:24px}.pill{gap:4px;padding:6px 7px;font-size:12px}}   /* sehr schmal: Schriftzug und Emblem, ohne Streifen */
-/* ---------- Großansicht eines Fotos ---------- */
-.gross{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(25,16,12,.92);overflow:hidden;cursor:zoom-out}
+/* ---------- Großansicht eines Fotos: Wischen oder Pfeile führen zum nächsten ---------- */
+.gross{--gs:180px;--gv:110px;position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(25,16,12,.92);overflow:hidden;cursor:zoom-out}   /* --gs, --gv: Platz neben und über/unter dem Foto */
 .gross[open]{display:grid;place-items:center}
 .gross::backdrop{background:none}
-.gross img{display:block;width:min(calc(100vw - 44px),calc((100vh - 110px)*var(--r)),calc(var(--w)*1px));height:auto;aspect-ratio:var(--r);max-width:none;object-fit:cover;border-radius:3px;background:#2a1b14;box-shadow:0 0 0 9px var(--papier),0 40px 90px rgba(0,0,0,.6)}
-.gross-zu{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:46px;height:46px;padding:0 0 3px;border:1px solid rgba(251,246,238,.4);border-radius:50%;background:rgba(25,16,12,.6);color:var(--hell);font-size:26px;line-height:1}
+.gross img{display:block;width:min(calc(100vw - var(--gs)),calc((100vh - var(--gv))*var(--r)),calc(var(--w)*1px));height:auto;aspect-ratio:var(--r);max-width:none;object-fit:cover;border-radius:3px;background:#2a1b14;box-shadow:0 0 0 9px var(--papier),0 40px 90px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+.gross-zu,.gross-pfeil{position:absolute;display:grid;place-items:center;width:46px;height:46px;padding:0 0 3px;border:1px solid rgba(251,246,238,.4);border-radius:50%;background:rgba(25,16,12,.6);color:var(--hell);font-size:26px;line-height:1;transition:background-color .25s,border-color .25s}
+.gross-zu{top:14px;right:14px}
+.gross-pfeil{top:50%;width:52px;height:52px;margin-top:-26px;padding-bottom:5px;font-size:32px}
+.gross-pfeil.vor{left:18px;padding-right:3px}
+.gross-pfeil.nach{right:18px;padding-left:3px}
+@media (hover:hover){.gross-zu:hover,.gross-pfeil:hover{border-color:var(--hell);background:var(--plum)}}
+.gross-zahl{position:absolute;left:0;right:0;bottom:16px;margin:0;text-align:center;color:rgba(251,246,238,.75);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.08em;pointer-events:none}
 @supports (height:100dvh){
   .gross{height:100dvh}
-  .gross img{width:min(calc(100vw - 44px),calc((100dvh - 110px)*var(--r)),calc(var(--w)*1px))}
+  .gross img{width:min(calc(100vw - var(--gs)),calc((100dvh - var(--gv))*var(--r)),calc(var(--w)*1px))}
+}
+@media (max-width:760px){   /* Handy: Pfeile und Zähler stehen unter dem Foto */
+  .gross{--gs:44px;--gv:170px}
+  .gross-pfeil{top:auto;bottom:16px;width:46px;height:46px;margin:0;font-size:28px}
+  .gross-pfeil.vor{left:calc(50% - 100px)}
+  .gross-pfeil.nach{right:calc(50% - 100px)}
+  .gross-zahl{bottom:30px}
 }
