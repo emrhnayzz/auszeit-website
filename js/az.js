@@ -129,6 +129,4 @@
     n.innerHTML = `<a href="${AZ.tel.href}">${AZ.icon('tel')}Anrufen</a><a href="${AZ.maps}" target="_blank" rel="noopener">${AZ.icon('pin')}Route</a><a href="#karte">${AZ.icon('list')}Karte</a>`;
     document.body.appendChild(n);
   };
-
-  AZ.foot = () => `<span>© Aus:Zeit · ${AZ.street}, ${AZ.city}</span><span><a href="#">${AZ.t('Impressum')}</a> · <a href="#">${AZ.t('Datenschutz')}</a> · <a href="#">${AZ.t('Allergene &amp; Zusatzstoffe')}</a></span>`;
 })();

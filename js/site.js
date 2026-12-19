@@ -561,7 +561,8 @@ stage.addEventListener('pointermove', e => {
 // Kopfzeile wird fest, sobald die Bühne vorbei ist; das Weiterblättern ruht, wenn die Bühne kaum noch zu sehen ist.
 function onScroll() {
   const h = stage.offsetHeight;
-  kopf.classList.toggle('solid', scrollY > h - 64);
+  kopf.classList.toggle('solid', scrollY > h - 90);   // die nächste Fläche schiebt sich ein Stück über die Bühne
+  kopf.classList.toggle('dunkel', scrollY > 40 && scrollY <= h - 90);   // unterwegs über dem Titelbild: dunkler Grund, damit nichts durch das Logo scheint
   document.body.classList.toggle('past', scrollY > h - 90);
   const v = scrollY < h * .5;
   if (v !== visible) { visible = v; restart(); liveVisible(v); coverVisible(v); }
@@ -580,7 +581,6 @@ function texte() {
   grussNeu();
   [...picker.children].forEach((b, k) => { b.textContent = T(S[k].tab); });
   document.querySelectorAll('.dot').forEach(d => d.classList.toggle('zu', !st.open));
-  const kurz = st.open ? T('Geöffnet bis ') + st.until : st.next ? T('Öffnet ') + st.next : T('Geschlossen');
   $('st-lang').textContent = st.label;
   $('st-kurz').textContent = st.open ? (AZ.lang === 'en' ? 'till' : 'bis') + ' ' + st.until : st.next ? st.next.replace(/^(um|at) /, T('ab') + ' ').replace(/ (um|at) /, ' ') : T('Geschlossen');   // am Handy ganz kurz
   $('tel').innerHTML = AZ.icon('tel') + AZ.tel.text;
@@ -593,23 +593,16 @@ function texte() {
   const TAG = [['Sonntag', 'Sundays'], ['Montag', 'Mondays'], ['Dienstag', 'Tuesdays'], ['Mittwoch', 'Wednesdays'], ['Donnerstag', 'Thursdays'], ['Freitag', 'Fridays'], ['Samstag', 'Saturdays']];
   $('wzahl').textContent = AZ.menu.reduce((s, c) => s + c.items.length, 0) + L(' Gerichte & Getränke', ' dishes & drinks');
   rubrikenBauen();
+  const zahl = z => `<span data-z="${z}">${z}</span>`;   // zählt beim ersten Erscheinen hoch
   $('fakten').innerHTML = [
     [AZ.street, L('mitten in Rüthen', 'in the heart of Rüthen')],
-    [L('Rund 60', 'Around 60'), L('Plätze innen und außen', 'seats indoors and outdoors')],
-    [AZ.menu.reduce((s, c) => s + c.items.length, 0), L('Gerichte und Getränke auf der Karte', 'dishes and drinks on the menu')],
-    [L(offen + ' Tage', offen + ' days'), L('die Woche geöffnet', 'a week') + (zu == null ? '' : L(' · ' + TAG[zu][0] + ' Ruhetag', ' · closed on ' + TAG[zu][1]))]
+    [L('Rund ', 'Around ') + zahl(60), L('Plätze innen und außen', 'seats indoors and outdoors')],
+    [zahl(AZ.menu.reduce((s, c) => s + c.items.length, 0)), L('Gerichte und Getränke auf der Karte', 'dishes and drinks on the menu')],
+    [zahl(offen) + L(' Tage', ' days'), L('die Woche geöffnet', 'a week') + (zu == null ? '' : L(' · ' + TAG[zu][0] + ' Ruhetag', ' · closed on ' + TAG[zu][1]))]
   ].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  const slots = AZ.hours[n.day];
-  const heute = slots.length ? T('Heute') + ' ' + slots.map(([a, b]) => AZ.hm(a) + '–' + AZ.hm(b)).join(' ' + T('und') + ' ') : T('Heute Ruhetag');
-  $('blick').innerHTML = [
-    [T('Heute'), st.open ? kurz : T('Geschlossen'), st.open || !st.next ? heute : T('öffnet ') + st.next],
-    [T('Anrufen &amp; bestellen'), AZ.tel.text, T('Bestellt wird am Telefon')],
-    [T('Adresse'), AZ.street + ', Rüthen', T('Route planen →')],
-    [T('Feiern'), T('Rund 60 Plätze'), T('auch Trauerkaffee · anfragen →')]
-  ].map(([s, b, t]) => `<a><small>${s}</small><b>${b}</b><span>${t}</span></a>`).join('');
-  ['#besuch', AZ.tel.href, AZ.maps, '#feiern'].forEach((h, i) => { $('blick').children[i].href = h; });
-  $('blick').children[2].target = '_blank';
-  $('blick').children[2].rel = 'noopener';
+  const worte = [L('essen', 'eat'), L('trinken', 'drink'), L('einkaufen', 'shop')], halb = Array.from({ length: 18 }, (_, i) => `<span>${worte[i % 3]}</span>`).join('');
+  $('band').innerHTML = `<div>${halb}${halb}</div>`;   // zweimal dieselbe Reihe: läuft die erste aus dem Bild, steht die zweite an ihrer Stelle
+  $('bst').textContent = st.label;
 
   // Gerichte, die „Aus Zeit“ im Namen tragen. Jede Karte zeigt das Titelbild ihrer Rubrik (Symbolfoto); ein Tipp auf das Bild springt zur Rubrik.
   $('haus').innerHTML = [[26, PIZZA_COVER], [41, CALZONE_COVER], [92, SCHNITZEL_COVER], [111, NUDELN_COVER]].map(([nr, bild]) => {
@@ -622,10 +615,34 @@ function texte() {
     ? T('Der Zettel wird nicht abgeschickt – bestellt wird am Telefon.')
     : `${T('Gerade geschlossen, wir öffnen')} ${st.next}. ${T('Den Zettel kannst du schon vorbereiten.')}`;
   $('hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<tr class="${d === n.day ? 'heute' : ''}"><td>${T(AZ.DAYS[d])}</td><td>${AZ.hours[d].length ? AZ.hours[d].map(([a, b]) => AZ.hm(a) + '–' + AZ.hm(b)).join(' · ') : T('Ruhetag')}</td></tr>`).join('');
-  $('foot').innerHTML = AZ.foot();
+  $('foot').innerHTML = fuss();
   karteBauen();
   draw(true);
   paint(cur);
+}
+
+// Öffnungszeiten kurz gefasst: Tage mit gleichen Zeiten stehen in einer Zeile (Mo, Mi–Fr)
+function zeitenKurz() {
+  const folge = [1, 2, 3, 4, 5, 6, 0], kurz = d => T(AZ.DAYS[d]).slice(0, AZ.lang === 'en' ? 3 : 2), gruppen = new Map();
+  folge.forEach((d, i) => {
+    const zeit = AZ.hours[d].map(([a, b]) => AZ.hm(a) + '–' + AZ.hm(b)).join(' · ') || T('Ruhetag');
+    if (!gruppen.has(zeit)) gruppen.set(zeit, []);
+    gruppen.get(zeit).push(i);
+  });
+  return [...gruppen].map(([zeit, tage]) => {
+    const teile = [];
+    tage.forEach(i => { const l = teile[teile.length - 1]; if (l && l[1] === i - 1) l[1] = i; else teile.push([i, i]); });
+    return `<tr><td>${teile.map(([a, b]) => kurz(folge[a]) + (b > a ? (b - a > 1 ? '–' : ', ') + kurz(folge[b]) : '')).join(', ')}</td><td>${zeit}</td></tr>`;
+  }).join('');
+}
+function fuss() {
+  const L = (de, en) => AZ.lang === 'en' ? en : de;
+  return `<div class="wrap fgitter">
+    <div><h4>Aus:Zeit</h4><p>Cafe · Pizza &amp; More</p><p>${AZ.street}<br>${AZ.city}</p><p><a href="${AZ.tel.href}">${AZ.tel.text}</a><br><a href="${AZ.maps}" target="_blank" rel="noopener">${L('Route planen', 'Get directions')} →</a></p></div>
+    <div><h4>${L('Öffnungszeiten', 'Opening hours')}</h4><table>${zeitenKurz()}</table><p class="fstatus"><i class="dot${st.open ? '' : ' zu'}"></i>${st.label}</p></div>
+    <nav aria-label="${L('Fußzeile', 'Footer')}"><h4>${L('Auf dieser Seite', 'On this site')}</h4><a href="#karte">${L('Speisekarte', 'Menu')}</a><a href="#ueber">${L('Über uns', 'About us')}</a><a href="#feiern">${L('Feiern &amp; Trauerkaffee', 'Celebrations &amp; funeral receptions')}</a><a href="#besuch">${L('Anfahrt &amp; Zeiten', 'Find us &amp; hours')}</a></nav>
+  </div>
+  <div class="wrap fende"><span>© ${new Date().getFullYear()} Aus:Zeit</span><span><a href="#">${T('Impressum')}</a> · <a href="#">${T('Datenschutz')}</a> · <a href="#">${T('Allergene &amp; Zusatzstoffe')}</a></span></div>`;
 }
 
 // ---------- Bilder für Karten, Ebenen und „Über uns“ ----------
@@ -658,9 +675,41 @@ function hausBilder() {
   $('haus').querySelectorAll('img[data-src]').forEach(bildLaden);
 }
 new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); hausBilder(); } }).observe($('haus'));
-// Über uns: drei Bilder aus der Küche (Symbolfotos, bis es Fotos vom Lokal gibt)
-$('ubild').innerHTML = [PIZZA_COVER, FRUEH_COVER, KAFFEE_COVER].map(b => `<figure><img alt="" data-src="${b.poster}" style="object-position:${b.card || b.focus || '50%'} 50%"></figure>`).join('');
-new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $('ubild').querySelectorAll('img').forEach(bildLaden); } }, { rootMargin: '300px 0px' }).observe($('ubild'));
+// Über uns: zwei lebendige Bilder (Symbolfotos, bis es Fotos vom Lokal gibt). Zuerst steht das Foto; der Clip läuft nur, solange
+// das Bild zu sehen ist, und blendet am Ende weich in seinen Anfang über – wie auf der Bühne.
+const UBILD = [KAFFEE_COVER, FRUEH_COVER];
+$('ubild').innerHTML = UBILD.map(b => `<figure><img alt="" data-src="${b.poster}" style="object-position:${b.card || b.focus || '50%'} 50%"></figure>`).join('');
+(function () {
+  const feld = $('ubild'), rate = .75, fade = .8;
+  let clips = null, geladen = false;
+  const bauen = () => [...feld.children].map((fig, i) => {
+    const [a, b] = [0, 1].map(() => {
+      const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' });
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.defaultPlaybackRate = v.playbackRate = rate;
+      v.style.objectPosition = fig.firstChild.style.objectPosition;
+      v.src = UBILD[i].video;
+      return fig.appendChild(v);
+    });
+    const tick = () => {
+      const oben = b.style.opacity === '1', vorn = oben ? b : a, hinten = oben ? a : b;
+      if (vorn.duration && vorn.currentTime >= vorn.duration - fade * rate && (hinten.paused || hinten.ended)) { hinten.currentTime = 0; hinten.play().catch(() => {}); b.style.opacity = oben ? '0' : '1'; }
+    };
+    [a, b].forEach(v => v.addEventListener('timeupdate', tick));
+    a.addEventListener('playing', () => fig.classList.add('lebt'), { once: true });
+    return [a, b];
+  });
+  new IntersectionObserver(es => {
+    const da = es[es.length - 1].isIntersecting;
+    if (da && !geladen) {
+      geladen = true;
+      feld.querySelectorAll('img').forEach(bildLaden);
+      if (!calm && !(navigator.connection && navigator.connection.saveData)) clips = bauen();
+    }
+    if (clips) clips.forEach(([a, b]) => { if (da) (b.style.opacity === '1' ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } });
+  }, { rootMargin: '150px 0px' }).observe(feld);
+})();
 if (!(navigator.connection && navigator.connection.saveData)) {
   const spaeter = () => setTimeout(hausBilder, 3000);
   if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter);
@@ -958,6 +1007,7 @@ function seiteSetzen(id) {   // stellt die Ansicht passend zum Ziel ein und rüc
   }
   onScroll();
   lauf();
+  hinweis();
 }
 let heimY = 0;   // Stelle auf der Startseite, von der aus die Karte geöffnet wurde – dorthin führt „zurück“
 function gehe(id) {   // Wechsel zwischen den beiden Ansichten: kurz ausblenden, umstellen, einblenden
@@ -994,7 +1044,7 @@ function rubrikenBauen() {
   const g = $('rgrid');
   g.innerHTML = AZ.menu.map((c, i) => {
     const b = KATBILD[c.id], ab = AZ.from(c.id);
-    return `<a class="rk" href="#${c.id}" style="--i:${i}">${b ? `<img alt="" data-src="${b.poster}" style="object-position:${b.card || b.focus || '50%'} 50%">` : ''}<span><b>${AZ.catName(c)}</b><small>${c.items.length} ${TRINKEN.includes(c.id) ? LL('Getränke', 'drinks') : LL('Gerichte', 'dishes')}${ab ? ' · ' + T('ab') + ' ' + AZ.fmt(ab) : ''}</small></span></a>`;
+    return `<a class="rk" href="#${c.id}" style="--i:${i}">${b ? `<img alt="" data-src="${b.poster}" style="object-position:${b.card || b.focus || '50%'} 50%">` : ''}<span><b>${AZ.catName(c)}</b><small>${c.items.length} ${TRINKEN.includes(c.id) ? LL('Getränke', 'drinks') : LL('Gerichte', 'dishes')}${ab ? ' · ' + T('ab') + ' ' + AZ.fmt(ab) : ''}</small></span><i class="rk-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></i></a>`;
   }).join('');
   $('rzahl').textContent = AZ.menu.length + LL(' Rubriken · ', ' categories · ') + AZ.menu.reduce((s, c) => s + c.items.length, 0) + LL(' Gerichte & Getränke', ' dishes & drinks');
   if (calm) g.classList.add('da');
@@ -1112,21 +1162,31 @@ function draw(still) {
   }
   if (ist || !war || ruhig) $('zsum').textContent = AZ.fmt(sum);   // beim Ausblenden bleibt die alte Summe stehen
   $('dcount').textContent = count;
+  hinweis();
   $('dsum').textContent = count ? AZ.fmt(sum) : T('noch leer');
   try { localStorage.setItem('az-zettel', JSON.stringify(items)); } catch (e) {}
 }
 // Ein Gericht kommt auf den Zettel: ein kleines Bild der Rubrik fliegt im Bogen vom Preis zum Zettel (am Handy zur Leiste unten),
 // erst bei der Ankunft zählt der Zettel weiter und nickt kurz.
 const schmal = matchMedia('(max-width:980px)');
-function hinweis() {   // am Rechner, wenn der Zettel gerade nicht im Bild ist: kleine Marke unten rechts, ein Klick führt zur Karte
+function hinweis(kurz) {   // am Rechner: kleine Marke unten rechts, ein Klick führt zur Karte. Sie zeigt sich kurz, wenn der Zettel gerade nicht im Bild ist –
+  const zahl = [...cart.values()].reduce((s, x) => s + x.qty, 0), fest = !schmal.matches && !aufKarte() && zahl > 0;   // und bleibt auf der Startseite stehen, solange etwas notiert ist (dort gibt es keinen Zettel)
   let h = $('zhin');
-  if (!h) h = document.body.appendChild(Object.assign(document.createElement('a'), { id: 'zhin', className: 'zhin', href: '#karte' }));
-  h.textContent = T('Zettel') + ' · ' + [...cart.values()].reduce((s, x) => s + x.qty, 0);
-  h.classList.add('da');
-  clearTimeout(hinweis.t);
-  hinweis.t = setTimeout(() => h.classList.remove('da'), 2800);
+  if (!h) {
+    if (!kurz && !fest) return null;
+    h = document.body.appendChild(Object.assign(document.createElement('a'), { id: 'zhin', className: 'zhin', href: '#karte' }));
+    void h.offsetWidth;   // erst zeichnen, dann einblenden
+  }
+  h.textContent = T('Zettel') + ' · ' + zahl;
+  h.classList.toggle('fest', fest);
+  if (kurz) {
+    h.classList.add('da');
+    clearTimeout(hinweis.t);
+    hinweis.t = setTimeout(() => h.classList.remove('da'), 2800);
+  }
   return h;
 }
+schmal.addEventListener('change', () => hinweis());
 function landen(key, neu, still) {
   draw(still);
   if (still) return;
@@ -1150,7 +1210,7 @@ function add(x, btn) {
   if (calm || document.hidden || !document.body.animate) return landen(x.key, neu, true);
   // Ziel: am Handy die Zahl in der Leiste, am Rechner der Zettel – ist er nicht im Bild, die kleine Marke unten rechts
   let ziel = schmal.matches ? $('dcount') : $('zettel').querySelector('h3'), r = ziel.getBoundingClientRect();
-  if (!schmal.matches && (!r.width || r.bottom < 0 || r.top > innerHeight)) r = hinweis().getBoundingClientRect();
+  if (!schmal.matches && (!r.width || r.bottom < 0 || r.top > innerHeight)) r = hinweis(true).getBoundingClientRect();
   const von = btn.getBoundingClientRect(), x0 = von.left + von.width / 2, y0 = von.top + von.height / 2;
   const dx = r.left + r.width / 2 - x0, dy = r.top + r.height / 2 - y0, oben = Math.min(0, dy) - 64, ms = Math.round(Math.min(950, 560 + Math.hypot(dx, dy) * .35));
   const bild = (btn.closest('article,.mz-cat') || document.body).querySelector('.hpic img.in,.lay-pic img.in');
@@ -1221,7 +1281,7 @@ let wechselt = false;
 function sprache(l) {
   if (l === AZ.lang || wechselt) return;
   wechselt = true;
-  const teile = [...document.querySelectorAll('.info,.word,.picker,.links,.pill,.weiter,.blick,.haus,.karte,.ueber,.feiern,.besuch,.az-foot,.dock')];
+  const teile = [...document.querySelectorAll('.info,.word,.picker,.links,.pill,.weiter,.rubriken,.haus,.karte,.ueber,.feiern,.besuch,.fuss,.dock')];
   const pos = lesestelle();
   const aus = teile.map(el => el.animate({ opacity: [1, 0] }, { duration: calm ? 1 : 220, easing: 'ease-in', fill: 'forwards' }));
   Promise.all(aus.map(a => a.finished)).then(() => {
@@ -1240,6 +1300,36 @@ document.querySelectorAll('.sprache a').forEach(a => {
   if (a.hreflang === AZ.lang) a.setAttribute('aria-current', 'true');
   a.addEventListener('click', e => { e.preventDefault(); sprache(a.hreflang); });
 });
+
+// ---------- Bewegung beim Blättern ----------
+// Abschnitte blenden weich ein, wenn sie ins Bild kommen; Zahlen zählen dabei einmal hoch.
+if (!calm && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('bewegt');
+  const zaehlen = el => {
+    const ziel = +el.dataset.z, t0 = performance.now();
+    const schritt = t => {
+      const p = Math.min(1, Math.max(0, (t - t0) / 1100));
+      el.textContent = Math.round(ziel * (1 - (1 - p) ** 3));
+      if (p < 1 && el.isConnected) requestAnimationFrame(schritt);
+    };
+    requestAnimationFrame(schritt);
+  };
+  const wache = new IntersectionObserver((es, io) => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    e.target.classList.add('da');
+    e.target.querySelectorAll('[data-z]').forEach(zaehlen);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.auf').forEach(el => wache.observe(el));
+}
+// Am Handy liegt die Leiste mit Anrufen und Zettel über dem unteren Rand. Steht dort gerade ein dunkler Abschnitt,
+// läuft die Seite unter der Leiste dunkel aus statt hell. (Die Wache prüft nur die Unterkante des Schirms.)
+const dunkel = new Set();
+const dWache = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) dunkel.add(e.target); else dunkel.delete(e.target); });
+  document.body.classList.toggle('unten-dunkel', dunkel.size > 0);
+}, { rootMargin: '-100% 0px 0px 0px' });
+[$('ueber'), $('foot')].forEach(el => dWache.observe(el));
 
 texte();
 if (istKartenZiel(location.hash.slice(1))) seiteSetzen(location.hash.slice(1));   // Adresse zeigt schon auf die Karte

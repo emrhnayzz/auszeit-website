@@ -40,18 +40,18 @@
 
   <a class="weiter" id="weiter" href="#karte"><span><b data-en="Menu">Speisekarte</b><small id="wzahl"></small></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></a>
 
-  <nav class="blick wrap" id="blick" aria-label="Auf einen Blick" data-en-label="At a glance"></nav>
+  <section class="rubriken" id="rubriken" aria-label="Speisekarte nach Rubriken" data-en-label="Menu by category"><div class="wrap">
+    <div class="rhead auf">
+      <div><h2 class="h2" data-en="Everything on the menu.">Alles, was auf der Karte steht.</h2><p id="rzahl"></p></div>
+      <a class="rganz" href="#karte"><span data-en="Open the full menu">Ganze Karte öffnen</span><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+    </div>
+    <div class="rgrid" id="rgrid"></div>
+  </div></section>
 
   <section class="haus wrap" aria-label="Hausgerichte" data-en-label="House dishes">
-    <h2 class="h2" data-en="Four dishes carry our name.">Vier Gerichte tragen unseren Namen.</h2>
-    <div class="hrow" id="haus"></div>
+    <h2 class="h2 auf" data-en="Four dishes carry our name.">Vier Gerichte tragen unseren Namen.</h2>
+    <div class="hrow auf" id="haus"></div>
     <p class="fine" data-en="Photos are for illustration.">Symbolfotos.</p>
-  </section>
-
-  <section class="rubriken wrap" id="rubriken" aria-label="Speisekarte nach Rubriken" data-en-label="Menu by category">
-    <div class="rhead"><h2 class="h2" data-en="Everything on the menu.">Alles, was auf der Karte steht.</h2><p id="rzahl"></p></div>
-    <div class="rgrid" id="rgrid"></div>
-    <p class="rmehr"><a href="#karte" data-en="Open the full menu">Ganze Karte öffnen</a></p>
   </section>
 
   <section class="karte" id="karte"><div class="wrap">
@@ -73,28 +73,33 @@
     </div>
   </div></section>
 
-  <section class="ueber" id="ueber"><div class="wrap ugrid">
-    <div>
-      <p class="eyebrow" data-en="About us">Über uns</p>
-      <h2 data-en="A place to arrive and feel at home.">Ein Ort zum Ankommen und Wohlfühlen.</h2>
-      <p data-en="Right on the market square in the heart of Rüthen, we welcome you in a cosy and warm atmosphere – for a coffee break, meeting friends or a special occasion.">Direkt am Marktplatz im Herzen von Rüthen begrüßen wir Sie in einer gemütlichen und herzlichen Atmosphäre – für die Kaffeepause, das Treffen mit Freunden oder einen besonderen Anlass.</p>
-      <p data-en="Crispy pizza, generously topped pide or golden schnitzel – at Aus:Zeit you will find freshly prepared favourites for a well-earned break.">Ob knusprige Pizza, herzhaft belegte Pide oder goldbrauner Schnitzelgenuss – bei Aus:Zeit finden Sie frisch zubereitete Lieblingsgerichte für Ihre genussvolle Pause.</p>
-      <p class="sig" data-en="Mehmet Yildiz looks forward to welcoming you on the market square in Rüthen.">Mehmet Yildiz freut sich darauf, Sie am Marktplatz in Rüthen begrüßen zu dürfen.</p>
-      <p class="motto"><span data-en="eat">essen</span><span data-en="drink">trinken</span><span data-en="shop">einkaufen</span></p>
-      <dl class="fakten" id="fakten"></dl>
+  <section class="ueber" id="ueber">
+    <div class="wrap ugrid">
+      <div class="auf">
+        <p class="eyebrow" data-en="About us">Über uns</p>
+        <h2 class="h2" data-en="A place to arrive and feel at home.">Ein Ort zum Ankommen und Wohlfühlen.</h2>
+        <p data-en="Right on the market square in the heart of Rüthen, we welcome you in a cosy and warm atmosphere – for a coffee break, meeting friends or a special occasion.">Direkt am Marktplatz im Herzen von Rüthen begrüßen wir Sie in einer gemütlichen und herzlichen Atmosphäre – für die Kaffeepause, das Treffen mit Freunden oder einen besonderen Anlass.</p>
+        <p data-en="Crispy pizza, generously topped pide or golden schnitzel – at Aus:Zeit you will find freshly prepared favourites for a well-earned break.">Ob knusprige Pizza, herzhaft belegte Pide oder goldbrauner Schnitzelgenuss – bei Aus:Zeit finden Sie frisch zubereitete Lieblingsgerichte für Ihre genussvolle Pause.</p>
+        <p class="sig" data-en="Mehmet Yildiz looks forward to welcoming you on the market square in Rüthen.">Mehmet Yildiz freut sich darauf, Sie am Marktplatz in Rüthen begrüßen zu dürfen.</p>
+      </div>
+      <div class="ubild auf" id="ubild" aria-hidden="true"></div>
     </div>
-    <div class="ubild" id="ubild" aria-hidden="true"></div>
-  </div></section>
+    <p class="nur-sr" data-en="eat, drink, shop">essen, trinken, einkaufen</p>
+    <div class="band" id="band" aria-hidden="true"></div>
+    <dl class="fakten wrap auf" id="fakten"></dl>
+  </section>
 
   <section class="feiern" id="feiern"><div class="wrap fgrid">
-    <div>
+    <div class="auf">
       <p class="eyebrow" data-en="Celebrations &amp; funeral receptions">Feiern &amp; Trauerkaffee</p>
-      <h2 data-en="Room for get-togethers and special occasions.">Raum für Begegnungen und besondere Anlässe.</h2>
+      <h2 class="h2" data-en="Room for get-togethers and special occasions.">Raum für Begegnungen und besondere Anlässe.</h2>
       <p data-en="With around 60 seats indoors and outdoors, we offer the right setting for relaxed get-togethers, family celebrations and events. We are happy to talk through your wishes in person.">Mit rund 60 Sitzplätzen im Innen- und Außenbereich bieten wir den passenden Rahmen für gemütliche Treffen, Familienfeiern und Veranstaltungen. Gerne besprechen wir Ihre Wünsche persönlich.</p>
       <p data-en="We are also here for you in difficult moments: after a funeral service we host a reception with coffee and cake for your guests.">Auch in schweren Momenten sind wir für Sie da: Nach einer Trauerfeier richten wir für Ihre Trauergesellschaft einen Trauerkaffee mit Kaffee und Kuchen aus.</p>
+      <p class="fzahl"><small data-en="around">rund</small><b data-z="60">60</b><span data-en="seats indoors and outdoors">Plätze innen und außen</span></p>
     </div>
-    <form id="form">
-      <label class="full"><span data-en="Occasion">Anlass</span><select name="anlass"><option data-en="Family celebration">Familienfeier</option><option data-en="Birthday">Geburtstag</option><option data-en="Funeral reception">Trauerkaffee</option><option data-en="Group or club">Gruppe oder Verein</option><option data-en="Something else">Etwas anderes</option></select></label>
+    <form id="form" class="papier auf">
+      <p class="ptitel full" data-en="Your enquiry">Ihre Anfrage</p>
+      <fieldset class="wahl full"><legend data-en="Occasion">Anlass</legend><label><input type="radio" name="anlass" value="Familienfeier" checked><span data-en="Family celebration">Familienfeier</span></label><label><input type="radio" name="anlass" value="Geburtstag"><span data-en="Birthday">Geburtstag</span></label><label><input type="radio" name="anlass" value="Trauerkaffee"><span data-en="Funeral reception">Trauerkaffee</span></label><label><input type="radio" name="anlass" value="Gruppe oder Verein"><span data-en="Group or club">Gruppe oder Verein</span></label><label><input type="radio" name="anlass" value="Etwas anderes"><span data-en="Something else">Etwas anderes</span></label></fieldset>
       <label><span data-en="Preferred date">Wunschtermin</span><input type="date" name="datum"></label>
       <label><span data-en="Guests">Personen</span><input type="number" name="personen" min="2" max="60" inputmode="numeric" placeholder="z. B. 20" data-en-ph="e.g. 20"></label>
       <label class="full"><span data-en="Your name">Ihr Name</span><input type="text" name="name" autocomplete="name"></label>
@@ -104,14 +109,19 @@
     </form>
   </div></section>
 
-  <section class="besuch wrap" id="besuch">
-    <div class="card"><h3 data-en="Opening hours">Öffnungszeiten</h3><table id="hours"></table></div>
-    <div class="card"><h3 data-en="How to find us">So finden Sie uns</h3><p id="addr"></p><a class="btn" id="route" target="_blank" rel="noopener" data-en="Get directions">Route planen</a><p class="fine" data-en="Google Maps only opens after your click – no data is transferred before that.">Google Maps öffnet sich erst nach Ihrem Klick – vorher werden keine Daten übertragen.</p></div>
-    <div class="card"><h3 data-en="Give us a call">Rufen Sie uns an</h3><p data-en="To order or to ask a question – we are happy to help during opening hours.">Zum Bestellen oder für Fragen – zu den Öffnungszeiten sind wir gern für Sie da.</p><a class="btn go" id="bcall"></a></div>
-  </section>
+  <section class="besuch" id="besuch"><div class="wrap"><div class="tafel auf">
+    <div>
+      <p class="eyebrow" data-en="Find us &amp; hours">Anfahrt &amp; Zeiten</p>
+      <h2 class="h2" id="addr"></h2>
+      <p class="bstatus"><i class="dot"></i><span id="bst"></span></p>
+      <div class="bknopf"><a class="btn go" id="bcall"></a><a class="btn hell" id="route" target="_blank" rel="noopener" data-en="Get directions">Route planen</a></div>
+      <p class="fine" data-en="Google Maps only opens after your click – no data is transferred before that.">Google Maps öffnet sich erst nach Ihrem Klick – vorher werden keine Daten übertragen.</p>
+    </div>
+    <div class="bzeit"><h3 data-en="Opening hours">Öffnungszeiten</h3><table id="hours"></table></div>
+  </div></div></section>
 </main>
-<section class="marke" aria-label="Aus:Zeit"><div class="wrap"><span class="marke-logo"><img data-logo alt="Aus:Zeit – Café · Bar · Pizzeria: essen, trinken, einkaufen" width="1080" height="540"></span></div></section>
-<footer class="az-foot wrap" id="foot"></footer>
+<section class="marke" aria-label="Aus:Zeit"><div class="wrap"><span class="marke-logo auf"><img data-logo alt="Aus:Zeit – Café · Bar · Pizzeria: essen, trinken, einkaufen" width="1080" height="540"></span></div></section>
+<footer class="fuss" id="foot"></footer>
 
 <div class="shade" id="shade" hidden></div>
 <nav class="dock" aria-label="Schnellzugriff" data-en-label="Quick access">
