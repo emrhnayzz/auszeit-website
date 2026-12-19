@@ -966,6 +966,7 @@ function zuRubrik(id, weich) {
 const istKartenZiel = id => id === 'karte' || id === 'menu' || AZ.menu.some(c => c.id === id);
 function seiteSetzen(id) {   // stellt die Ansicht passend zum Ziel ein und rückt dorthin
   const karte = istKartenZiel(id), war = aufKarte();
+  sheet(false, true);
   document.body.classList.toggle('s-karte', karte);
   if (karte) {
     if (!war) scrollTo({ top: 0, behavior: 'instant' });
@@ -1139,16 +1140,23 @@ function draw(still) {
 // Ein Gericht kommt auf den Zettel: ein kleines Bild der Rubrik fliegt im Bogen vom Preis zum Zettel (am Handy zur Leiste unten),
 // erst bei der Ankunft zählt der Zettel weiter und nickt kurz.
 const schmal = matchMedia('(max-width:980px)');
-function hinweis(kurz) {   // am Rechner: kleine Marke unten rechts, ein Klick führt zur Karte. Sie zeigt sich kurz, wenn der Zettel gerade nicht im Bild ist –
-  const zahl = [...cart.values()].reduce((s, x) => s + x.qty, 0), fest = !schmal.matches && !aufKarte() && zahl > 0;   // und bleibt auf der Startseite stehen, solange etwas notiert ist (dort gibt es keinen Zettel)
+const blatt = () => !schmal.matches && !aufKarte();   // Startseite am Rechner: dort ist der Zettel ein Blatt, das über der Marke aufgeht
+const zettelOffen = () => !!sheet.an;
+function hinweis(kurz) {   // am Rechner: kleine Marke unten rechts. Auf der Karte zeigt sie sich kurz, wenn der Zettel gerade nicht im Bild ist, und führt
+  const zahl = [...cart.values()].reduce((s, x) => s + x.qty, 0), fest = blatt() && (zahl > 0 || zettelOffen());   // zu ihm. Auf der Startseite bleibt sie stehen, solange etwas notiert ist, und öffnet den Zettel an Ort und Stelle.
   let h = $('zhin');
   if (!h) {
     if (!kurz && !fest) return null;
     h = document.body.appendChild(Object.assign(document.createElement('a'), { id: 'zhin', className: 'zhin', href: '#karte' }));
+    h.addEventListener('click', e => { if (blatt()) { e.preventDefault(); sheet(!zettelOffen()); } });
+    h.addEventListener('keydown', e => { if (e.key === ' ' && blatt()) { e.preventDefault(); h.click(); } });
     void h.offsetWidth;   // erst zeichnen, dann einblenden
   }
   h.textContent = T('Zettel') + ' · ' + zahl;
   h.classList.toggle('fest', fest);
+  h.classList.toggle('offen', fest && zettelOffen());
+  if (fest) { h.setAttribute('role', 'button'); h.setAttribute('aria-expanded', zettelOffen()); }
+  else { h.removeAttribute('role'); h.removeAttribute('aria-expanded'); }
   if (kurz) {
     h.classList.add('da');
     clearTimeout(hinweis.t);
@@ -1156,13 +1164,13 @@ function hinweis(kurz) {   // am Rechner: kleine Marke unten rechts, ein Klick f
   }
   return h;
 }
-schmal.addEventListener('change', () => hinweis());
+schmal.addEventListener('change', () => sheet(false, true));
 function landen(key, neu, still) {
   draw(still);
   if (still) return;
   const puls = (el, mitte, ms) => el && el.animate([{ transform: 'none' }, { ...mitte, offset: .35 }, { transform: 'none' }], { duration: ms || 440, easing: 'cubic-bezier(.3,.7,.3,1)' });
-  if (schmal.matches) { if (!$('zettel').classList.contains('open')) puls($('dopen'), { transform: 'scale(1.06)' }); }
-  else puls($('zettel'), { transform: 'translateY(-7px)' });
+  if (schmal.matches) { if (!zettelOffen()) puls($('dopen'), { transform: 'scale(1.06)' }); }
+  else puls(blatt() && !zettelOffen() ? $('zhin') : $('zettel'), { transform: 'translateY(-7px)' });
   puls($('dcount'), { transform: 'scale(1.5)', backgroundColor: '#dcb7d9' }, 500);
   puls($('zsum'), { transform: 'scale(1.14)' }, 400);
   const z = $('zlist'), li = [...z.children].find(l => l.dataset.k === key && !l._weg);
@@ -1180,7 +1188,7 @@ function add(x, btn) {
   if (calm || document.hidden || !document.body.animate) return landen(x.key, neu, true);
   // Ziel: am Handy die Zahl in der Leiste, am Rechner der Zettel – ist er nicht im Bild, die kleine Marke unten rechts
   let ziel = schmal.matches ? $('dcount') : $('zettel').querySelector('h3'), r = ziel.getBoundingClientRect();
-  if (!schmal.matches && (!r.width || r.bottom < 0 || r.top > innerHeight)) r = hinweis(true).getBoundingClientRect();
+  if (!schmal.matches && (!r.width || r.bottom < 0 || r.top > innerHeight || (blatt() && !zettelOffen()))) r = hinweis(true).getBoundingClientRect();
   const von = btn.getBoundingClientRect(), x0 = von.left + von.width / 2, y0 = von.top + von.height / 2;
   const dx = r.left + r.width / 2 - x0, dy = r.top + r.height / 2 - y0, oben = Math.min(0, dy) - 64, ms = Math.round(Math.min(950, 560 + Math.hypot(dx, dy) * .35));
   const bild = (btn.closest('article,.mz-cat') || document.body).querySelector('.hpic img.in,.lay-pic img.in');
@@ -1199,7 +1207,30 @@ function add(x, btn) {
     { transform: `translateY(${dy}px) scale(.3)`, opacity: .9 }
   ], { duration: ms, fill: 'forwards' }).finished.then(() => { f.remove(); landen(x.key, neu); }, () => { f.remove(); landen(x.key, neu, true); });
 }
-function sheet(open) { $('zettel').classList.toggle('open', open); $('shade').hidden = !open; }
+// Zettel auf und zu. Am Handy schiebt er sich von unten ins Bild (CSS). Auf der Startseite am Rechner fährt er wie ein Bon aus einem
+// Schlitz über der Marke: Das Blatt wandert nach oben, sichtbar ist nur, was schon über dem Schlitz liegt. Der Schatten kommt erst danach.
+const BON = [{ transform: 'translateY(100%)', clipPath: 'inset(0 -40px calc(100% - 10px) -40px)' }, { transform: 'none', clipPath: 'inset(-40px -40px -10px -40px)' }];
+function sheet(open, sofort) {
+  const z = $('zettel'), war = zettelOffen();
+  if (sheet.lauf) { const l = sheet.lauf; sheet.lauf = null; l.cancel(); }
+  sheet.an = open;
+  $('shade').hidden = !open || !schmal.matches;
+  if (!blatt() || sofort || calm || !z.animate || open === war) { z.classList.toggle('open', open); z.classList.toggle('satt', open); }
+  else if (open) {
+    z.classList.add('open');
+    const l = sheet.lauf = z.animate(BON, { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    l.finished.then(() => { if (sheet.lauf === l) { sheet.lauf = null; z.classList.add('satt'); } }, () => {});
+    [...$('zlist').children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 170 + i * 55, easing: 'ease-out', fill: 'backwards' }));   // die Zeilen erscheinen nacheinander
+  } else {
+    z.classList.remove('satt');
+    const l = sheet.lauf = z.animate([BON[1], BON[0]], { duration: 280, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+    l.finished.then(() => { if (sheet.lauf === l) { sheet.lauf = null; z.classList.remove('open'); l.cancel(); } }, () => {});
+  }
+  hinweis();
+}
+// Das Blatt schließt sich bei einem Klick daneben (nicht beim Notieren eines Gerichts) und mit Escape.
+document.addEventListener('click', e => { if (blatt() && zettelOffen() && !e.composedPath().some(el => el.id === 'zettel' || el.id === 'zhin') && !e.target.closest('.mz-add')) sheet(false); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !zettelOffen()) return; const heim = blatt(); sheet(false); if (heim && $('zhin')) $('zhin').focus(); });
 
 document.addEventListener('click', e => {
   const a = e.target.closest('.mz-add');
