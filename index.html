@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aus:Zeit – Cafe · Pizza &amp; More in Rüthen</title>
+<meta name="description" content="Aus:Zeit am Markt in Rüthen: Frühstück, Pizza, Pide, Schnitzel und mehr. Speisekarte, Öffnungszeiten und Anfahrt.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="kopf" id="kopf">
+  <a class="logo" href="#" aria-label="Aus:Zeit – Startseite" data-en-label="Aus:Zeit – home"><span class="lg-s" aria-hidden="true"></span><span class="lg-w" aria-hidden="true">Aus:Zeit</span><span class="lg-e" aria-hidden="true"><span><img data-logo alt="" width="1080" height="540"></span></span><span class="lg-s r" aria-hidden="true"></span></a><span class="pill"><span class="dot"></span><span class="lang" id="st-lang"></span><span class="kurz" id="st-kurz"></span></span>
+  <nav class="links" aria-label="Hauptnavigation" data-en-label="Main navigation"><a href="#karte" data-en="Menu">Karte</a><a href="#ueber" data-en="About us">Über uns</a><a href="#feiern" data-en="Events">Feiern</a><a href="#besuch" data-en="Find us &amp; hours">Anfahrt &amp; Zeiten</a></nav>
+  <div class="sprache" role="group" aria-label="Sprache / Language"><a href="?lang=de" hreflang="de" lang="de" aria-label="Deutsch">DE</a><a href="?lang=en" hreflang="en" lang="en" aria-label="English">EN</a></div>
+  <a class="tel" id="tel"></a>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-roledescription="Karussell" aria-label="Unsere Küche" data-en-label="Our kitchen">
+    <div class="cover" id="cover" aria-hidden="true"></div>
+    <div class="word" aria-hidden="true"><span id="word"></span></div>
+    <div class="bits" id="bits" aria-hidden="true"></div>
+    <div class="dish" id="dish"></div>
+    <div class="info" id="info">
+      <p class="kick" id="kick"></p>
+      <h1 id="h"></h1>
+      <p class="ab" id="ab"></p>
+      <a class="cta" id="go"></a>
+    </div>
+    <button class="arrow prev" id="prev" aria-label="Vorherige Kategorie" data-en-label="Previous category">←</button>
+    <button class="arrow next" id="next" aria-label="Nächste Kategorie" data-en-label="Next category">→</button>
+    <div class="picker" id="picker" role="tablist" aria-label="Kategorie wählen" data-en-label="Choose a category"></div>
+    <i class="prog" id="prog"></i>
+  </section>
+
+  <a class="weiter" id="weiter" href="#karte"><span><b data-en="Menu">Speisekarte</b><small id="wzahl"></small></span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></a>
+
+  <nav class="blick wrap" id="blick" aria-label="Auf einen Blick" data-en-label="At a glance"></nav>
+
+  <section class="haus wrap" aria-label="Hausgerichte" data-en-label="House dishes">
+    <h2 class="h2" data-en="Four dishes carry our name.">Vier Gerichte tragen unseren Namen.</h2>
+    <div class="hrow" id="haus"></div>
+    <p class="fine" data-en="Photos are for illustration.">Symbolfotos.</p>
+  </section>
+
+  <section class="rubriken wrap" id="rubriken" aria-label="Speisekarte nach Rubriken" data-en-label="Menu by category">
+    <div class="rhead"><h2 class="h2" data-en="Everything on the menu.">Alles, was auf der Karte steht.</h2><p id="rzahl"></p></div>
+    <div class="rgrid" id="rgrid"></div>
+    <p class="rmehr"><a href="#karte" data-en="Open the full menu">Ganze Karte öffnen</a></p>
+  </section>
+
+  <section class="karte" id="karte"><div class="wrap">
+    <div class="khead"><a class="kzur" href="#" data-en="‹ Home">‹ Startseite</a><h2 class="h2" data-en="The menu">Die Karte</h2><p data-en="Tap a price and the dish goes on your list. Orders are placed by phone.">Preis antippen – das Gericht kommt auf deinen Zettel. Bestellt wird am Telefon.</p></div>
+    <div class="kgrid">
+      <div id="menu"></div>
+      <aside class="zettel" id="zettel" aria-label="Bestellzettel" data-en-label="Order list">
+        <header><h3 data-en="Your order list">Dein Bestellzettel</h3><button type="button" class="zclose" id="zclose" aria-label="Zettel schließen" data-en-label="Close list">×</button></header>
+        <div id="zempty"><p class="zhint" data-en="Tap a price in the menu and the dish lands here. On the phone, simply read out the numbers.">Tippe in der Karte auf einen Preis – das Gericht landet hier. Am Telefon gibst du einfach die Nummern durch.</p></div>
+        <div id="zfull" hidden>
+          <ul id="zlist"></ul>
+          <div class="zsumrow"><span data-en="Total">Summe</span><b id="zsum"></b></div>
+          <a class="btn go" id="zcall"></a>
+          <button type="button" class="btn" id="zcopy" data-en="Copy list">Zettel kopieren</button>
+          <button type="button" class="zclear" id="zclear" data-en="Clear list">Zettel leeren</button>
+        </div>
+        <p class="fine" id="znote"></p>
+      </aside>
+    </div>
+  </div></section>
+
+  <section class="ueber" id="ueber"><div class="wrap ugrid">
+    <div>
+      <p class="eyebrow" data-en="About us">Über uns</p>
+      <h2 data-en="A place to arrive and feel at home.">Ein Ort zum Ankommen und Wohlfühlen.</h2>
+      <p data-en="Right on the market square in the heart of Rüthen, we welcome you in a cosy and warm atmosphere – for a coffee break, meeting friends or a special occasion.">Direkt am Marktplatz im Herzen von Rüthen begrüßen wir Sie in einer gemütlichen und herzlichen Atmosphäre – für die Kaffeepause, das Treffen mit Freunden oder einen besonderen Anlass.</p>
+      <p data-en="Crispy pizza, generously topped pide or golden schnitzel – at Aus:Zeit you will find freshly prepared favourites for a well-earned break.">Ob knusprige Pizza, herzhaft belegte Pide oder goldbrauner Schnitzelgenuss – bei Aus:Zeit finden Sie frisch zubereitete Lieblingsgerichte für Ihre genussvolle Pause.</p>
+      <p class="sig" data-en="Mehmet Yildiz looks forward to welcoming you on the market square in Rüthen.">Mehmet Yildiz freut sich darauf, Sie am Marktplatz in Rüthen begrüßen zu dürfen.</p>
+      <p class="motto"><span data-en="eat">essen</span><span data-en="drink">trinken</span><span data-en="shop">einkaufen</span></p>
+      <dl class="fakten" id="fakten"></dl>
+    </div>
+    <div class="ubild" id="ubild" aria-hidden="true"></div>
+  </div></section>
+
+  <section class="feiern" id="feiern"><div class="wrap fgrid">
+    <div>
+      <p class="eyebrow" data-en="Celebrations &amp; funeral receptions">Feiern &amp; Trauerkaffee</p>
+      <h2 data-en="Room for get-togethers and special occasions.">Raum für Begegnungen und besondere Anlässe.</h2>
+      <p data-en="With around 60 seats indoors and outdoors, we offer the right setting for relaxed get-togethers, family celebrations and events. We are happy to talk through your wishes in person.">Mit rund 60 Sitzplätzen im Innen- und Außenbereich bieten wir den passenden Rahmen für gemütliche Treffen, Familienfeiern und Veranstaltungen. Gerne besprechen wir Ihre Wünsche persönlich.</p>
+      <p data-en="We are also here for you in difficult moments: after a funeral service we host a reception with coffee and cake for your guests.">Auch in schweren Momenten sind wir für Sie da: Nach einer Trauerfeier richten wir für Ihre Trauergesellschaft einen Trauerkaffee mit Kaffee und Kuchen aus.</p>
+    </div>
+    <form id="form">
+      <label class="full"><span data-en="Occasion">Anlass</span><select name="anlass"><option data-en="Family celebration">Familienfeier</option><option data-en="Birthday">Geburtstag</option><option data-en="Funeral reception">Trauerkaffee</option><option data-en="Group or club">Gruppe oder Verein</option><option data-en="Something else">Etwas anderes</option></select></label>
+      <label><span data-en="Preferred date">Wunschtermin</span><input type="date" name="datum"></label>
+      <label><span data-en="Guests">Personen</span><input type="number" name="personen" min="2" max="60" inputmode="numeric" placeholder="z. B. 20" data-en-ph="e.g. 20"></label>
+      <label class="full"><span data-en="Your name">Ihr Name</span><input type="text" name="name" autocomplete="name"></label>
+      <label class="full"><span data-en="Phone number for our call back">Telefon für den Rückruf</span><input type="tel" name="telefon" autocomplete="tel"></label>
+      <button type="submit" class="btn go full" data-en="Send enquiry">Anfrage senden</button>
+      <p class="fine full" id="fnote" data-en="We will call you back and talk through everything else in person.">Wir rufen Sie zurück und besprechen alles Weitere persönlich.</p>
+    </form>
+  </div></section>
+
+  <section class="besuch wrap" id="besuch">
+    <div class="card"><h3 data-en="Opening hours">Öffnungszeiten</h3><table id="hours"></table></div>
+    <div class="card"><h3 data-en="How to find us">So finden Sie uns</h3><p id="addr"></p><a class="btn" id="route" target="_blank" rel="noopener" data-en="Get directions">Route planen</a><p class="fine" data-en="Google Maps only opens after your click – no data is transferred before that.">Google Maps öffnet sich erst nach Ihrem Klick – vorher werden keine Daten übertragen.</p></div>
+    <div class="card"><h3 data-en="Give us a call">Rufen Sie uns an</h3><p data-en="To order or to ask a question – we are happy to help during opening hours.">Zum Bestellen oder für Fragen – zu den Öffnungszeiten sind wir gern für Sie da.</p><a class="btn go" id="bcall"></a></div>
+  </section>
+</main>
+<section class="marke" aria-label="Aus:Zeit"><div class="wrap"><span class="marke-logo"><img data-logo alt="Aus:Zeit – Café · Bar · Pizzeria: essen, trinken, einkaufen" width="1080" height="540"></span></div></section>
+<footer class="az-foot wrap" id="foot"></footer>
+
+<div class="shade" id="shade" hidden></div>
+<nav class="dock" aria-label="Schnellzugriff" data-en-label="Quick access">
+  <a id="dcall"></a>
+  <button type="button" id="dopen"><span><span data-en="List">Zettel</span><b id="dcount">0</b></span><span id="dsum"></span></button>
+</nav>
+
+<script src="js/menu.js"></script>
+<script src="js/az.js"></script>
+<script src="js/en.js"></script>
+<script src="js/food.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
