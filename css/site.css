@@ -375,7 +375,7 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
 .wahl input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
 .papier .fine{margin:0}
 
-/* Über uns: dunkel wie die Bühne, mit lebendigen Bildern, dem Laufband aus dem Logo und großen Zahlen */
+/* Über uns: dunkel wie die Bühne, mit Fotos vom Lokal, dem Laufband aus dem Logo und großen Zahlen */
 .ueber{position:relative;padding:96px 0 0;overflow:hidden;background:var(--nacht);color:var(--hell)}
 .ueber::before{content:"";position:absolute;inset:0;background:radial-gradient(52% 48% at 80% 26%,rgba(119,10,98,.42),transparent 72%),radial-gradient(44% 40% at 4% 96%,rgba(0,125,169,.22),transparent 72%);pointer-events:none}
 .ugrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:64px}
@@ -383,14 +383,12 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
 .ueber .h2{margin-bottom:24px;font-size:clamp(34px,4.6vw,64px)}
 .ueber p{max-width:54ch;margin:0 0 14px;color:rgba(251,246,238,.8)}
 .ueber .sig{margin-top:22px;color:var(--hell)}
-.ubild{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}
-.ubild figure{position:relative;margin:0;aspect-ratio:3/4.5;overflow:hidden;border-radius:26px;background:#2a1b14;box-shadow:0 34px 60px -34px #000}
-.ubild figure:nth-child(2){margin-top:72px}
-.ubild img,.ubild video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
-.ubild img{opacity:0;transform:scale(1.05);transition:opacity .7s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ubild{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ubild figure{position:relative;margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:22px;background:#2a1b14;box-shadow:0 34px 60px -34px #000}
+.ubild figure:first-child{grid-column:1/-1;aspect-ratio:3/2;border-radius:26px}
+.ubild img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .7s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .ubild img.in{opacity:1;transform:none}
-.ubild video{opacity:0;transition:opacity .8s}
-.ubild .lebt video:first-of-type{opacity:1}
+.ubild figure:first-child img{object-position:50% 42%}
 .band{position:relative;margin-top:88px;padding:20px 0 24px;overflow:hidden;border-block:1px solid rgba(251,246,238,.14);white-space:nowrap}
 .band div{display:inline-flex;animation:band 70s linear infinite}
 .band span{display:inline-flex;align-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:clamp(40px,6.2vw,88px);line-height:1.1}
@@ -532,9 +530,9 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
   .haus{padding:18px 0 48px}
   .ueber{padding-top:62px}
   .ugrid{gap:34px}
-  .ubild{gap:12px}
-  .ubild figure{aspect-ratio:3/4;border-radius:20px}
-  .ubild figure:nth-child(2){margin-top:34px}
+  .ubild{gap:10px}
+  .ubild figure{border-radius:16px}
+  .ubild figure:first-child{border-radius:20px}
   .band{margin-top:54px;padding:14px 0 16px}
   .fakten{grid-template-columns:1fr 1fr;gap:26px 0;padding:34px 0 54px}
   .fakten div{padding:0 16px 0 18px}

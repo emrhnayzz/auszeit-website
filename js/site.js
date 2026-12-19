@@ -13,7 +13,7 @@ function statisch() {
 // ---------- Bilder ----------
 // Jedes Foto liegt zweimal vor: klein (img/klein/) für Kacheln, Karten und Handy, groß (img/) für große Flächen.
 // Gezeigt wird zuerst die kleine Fassung; die große kommt nach, wenn die Fläche sie braucht (bildLaden, coverSet).
-const FOTOS = ['pizza', 'burger', 'pide', 'calzone', 'frueh', 'kaffee', 'nudeln', 'schnitzel', 'extras', 'hollandaise', 'pizzabroetchen', 'rollos', 'ueberbacken', 'snacks', 'soft', 'alkohol'];
+const FOTOS = ['pizza', 'burger', 'pide', 'calzone', 'frueh', 'kaffee', 'nudeln', 'schnitzel', 'extras', 'hollandaise', 'pizzabroetchen', 'rollos', 'ueberbacken', 'snacks', 'soft', 'alkohol', 'lokal-aussen', 'lokal-terrasse', 'lokal-kaffee'];
 const BILD = Object.fromEntries(FOTOS.map(n => [`img/${n}.avif`, `img/klein/${n}.avif`]));   // großes Bild → kleine Fassung
 const ohneAvif = url => url.replace(/\.avif$/, '.jpg');   // für Browser, die AVIF nicht lesen
 const LOGO = 'img/logo.webp';
@@ -603,6 +603,7 @@ function texte() {
   const worte = [L('essen', 'eat'), L('trinken', 'drink'), L('einkaufen', 'shop')], halb = Array.from({ length: 18 }, (_, i) => `<span>${worte[i % 3]}</span>`).join('');
   $('band').innerHTML = `<div>${halb}${halb}</div>`;   // zweimal dieselbe Reihe: läuft die erste aus dem Bild, steht die zweite an ihrer Stelle
   $('bst').textContent = st.label;
+  [L('Aus:Zeit am Marktplatz in Rüthen', 'Aus:Zeit on the market square in Rüthen'), L('Terrasse vor dem Eingang', 'Terrace by the entrance'), L('Kaffee und Kuchen auf der Terrasse', 'Coffee and cake on the terrace')].forEach((text, i) => { $('ubild').children[i].firstChild.alt = text; });
 
   // Gerichte, die „Aus Zeit“ im Namen tragen. Jede Karte zeigt das Titelbild ihrer Rubrik (Symbolfoto); ein Tipp auf das Bild springt zur Rubrik.
   $('haus').innerHTML = [[26, PIZZA_COVER], [41, CALZONE_COVER], [92, SCHNITZEL_COVER], [111, NUDELN_COVER]].map(([nr, bild]) => {
@@ -675,41 +676,10 @@ function hausBilder() {
   $('haus').querySelectorAll('img[data-src]').forEach(bildLaden);
 }
 new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); hausBilder(); } }).observe($('haus'));
-// Über uns: zwei lebendige Bilder (Symbolfotos, bis es Fotos vom Lokal gibt). Zuerst steht das Foto; der Clip läuft nur, solange
-// das Bild zu sehen ist, und blendet am Ende weich in seinen Anfang über – wie auf der Bühne.
-const UBILD = [KAFFEE_COVER, FRUEH_COVER];
-$('ubild').innerHTML = UBILD.map(b => `<figure><img alt="" data-src="${b.poster}" style="object-position:${b.card || b.focus || '50%'} 50%"></figure>`).join('');
-(function () {
-  const feld = $('ubild'), rate = .75, fade = .8;
-  let clips = null, geladen = false;
-  const bauen = () => [...feld.children].map((fig, i) => {
-    const [a, b] = [0, 1].map(() => {
-      const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' });
-      v.setAttribute('muted', '');
-      v.setAttribute('playsinline', '');
-      v.defaultPlaybackRate = v.playbackRate = rate;
-      v.style.objectPosition = fig.firstChild.style.objectPosition;
-      v.src = UBILD[i].video;
-      return fig.appendChild(v);
-    });
-    const tick = () => {
-      const oben = b.style.opacity === '1', vorn = oben ? b : a, hinten = oben ? a : b;
-      if (vorn.duration && vorn.currentTime >= vorn.duration - fade * rate && (hinten.paused || hinten.ended)) { hinten.currentTime = 0; hinten.play().catch(() => {}); b.style.opacity = oben ? '0' : '1'; }
-    };
-    [a, b].forEach(v => v.addEventListener('timeupdate', tick));
-    a.addEventListener('playing', () => fig.classList.add('lebt'), { once: true });
-    return [a, b];
-  });
-  new IntersectionObserver(es => {
-    const da = es[es.length - 1].isIntersecting;
-    if (da && !geladen) {
-      geladen = true;
-      feld.querySelectorAll('img').forEach(bildLaden);
-      if (!calm && !(navigator.connection && navigator.connection.saveData)) clips = bauen();
-    }
-    if (clips) clips.forEach(([a, b]) => { if (da) (b.style.opacity === '1' ? b : a).play().catch(() => {}); else { a.pause(); b.pause(); } });
-  }, { rootMargin: '150px 0px' }).observe(feld);
-})();
+// Über uns: drei Fotos vom Lokal – das Haus am Markt, die Terrasse, Kaffee und Kuchen. Sie laden, sobald der Abschnitt näher kommt.
+const UBILD = ['lokal-aussen', 'lokal-terrasse', 'lokal-kaffee'];
+$('ubild').innerHTML = UBILD.map(n => `<figure><img alt="" data-src="img/${n}.avif"></figure>`).join('');
+new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); $('ubild').querySelectorAll('img').forEach(bildLaden); } }, { rootMargin: '300px 0px' }).observe($('ubild'));
 if (!(navigator.connection && navigator.connection.saveData)) {
   const spaeter = () => setTimeout(hausBilder, 3000);
   if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter);
