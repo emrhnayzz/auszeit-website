@@ -124,40 +124,40 @@ const PIZZA_COVER = {
 const BURGER_COVER = {   // Foto: unsplash.com/photos/uVPV_nV17Tw
   fit: [1.0103, 1.0311, .0042, .0011],
   poster: 'img/burger.avif',
-  video: 'video/burger.mp4', focus: '78%', mobileH: '52%', mobileTop: '56px', rate: .85, fade: 1
+  video: 'video/burger.mp4', focus: '78%', mobileH: '56%', mobileTop: '14.5%', rate: .85, fade: 1
 };
 const PIDE_COVER = {     // Foto: unsplash.com/photos/SA1Ni6jSImk
   fit: [1.0120, 1.0317, .0030, .0002],
   poster: 'img/pide.avif',
-  video: 'video/pide.mp4', focus: '66%', mobileH: '56%', rate: .85, fade: 1,
+  video: 'video/pide.mp4', focus: '66%', mobileH: '58%', mobileTop: '9%', rate: .85, fade: 1,
   shade: [.9, .55]   // die Pide reicht weit nach links: dort stärker abdunkeln
 };
 const CALZONE_COVER = {  // Foto: unsplash.com/photos/6jOG00umfag
   fit: [1.0119, 1.0314, .0030, .0009],
   poster: 'img/calzone.avif',
-  video: 'video/calzone.mp4', focus: '86%', mobileH: '52%', mobileTop: '40px', rate: .85, fade: 1
+  video: 'video/calzone.mp4', focus: '86%', mobileH: '56%', mobileTop: '13%', rate: .85, fade: 1
 };
 const FRUEH_COVER = {    // Foto: unsplash.com/photos/0-BNgxJhmOg
   fit: [1.0109, 1.0325, .0036, 0],
   poster: 'img/frueh.avif',
-  video: 'video/frueh.mp4', focus: '71%', mobileH: '60%', rate: .85, fade: 1,
+  video: 'video/frueh.mp4', focus: '71%', mobileH: '62%', mobileTop: '9%', rate: .85, fade: 1,
   shade: [.94, .7, .14]   // helles Bild: links stärker abdunkeln, damit die Schrift lesbar bleibt
 };
 const KAFFEE_COVER = {   // Foto: unsplash.com/photos/T3fFz5W0Foc
   fit: [1.0114, 1.0320, .0035, .0005],
   poster: 'img/kaffee.avif',
-  video: 'video/kaffee.mp4', focus: '82%', mobileH: '60%', rate: .85, fade: 1
+  video: 'video/kaffee.mp4', focus: '82%', mobileH: '62%', mobileTop: '9%', rate: .85, fade: 1
 };
 const NUDELN_COVER = {   // Foto: unsplash.com/photos/ycPasxXvN_0
   fit: [1.0113, 1.0335, .0035, -.0004],
   poster: 'img/nudeln.avif',
-  video: 'video/nudeln.mp4', focus: '91%', mobileH: '46%', mobileTop: '80px', rate: .85, fade: 1,
+  video: 'video/nudeln.mp4', focus: '91%', mobileH: '50%', mobileTop: '18%', rate: .85, fade: 1,
   shade: [.85, .45]
 };
 const SCHNITZEL_COVER = {   // Foto: unsplash.com/photos/MyfbM2QYF4o
   fit: [1.0117, 1.0320, .0031, .0002],
   poster: 'img/schnitzel.avif',
-  video: 'video/schnitzel.mp4', focus: '82%', mobileH: '44%', mobileTop: '90px', rate: .85, fade: 1,
+  video: 'video/schnitzel.mp4', focus: '82%', mobileH: '48%', mobileTop: '14.5%', rate: .85, fade: 1,
   shade: [.92, .6]   // der weiße Teller reicht weit nach links: dort stärker abdunkeln
 };
 const cov = $('cover');
@@ -166,6 +166,7 @@ let layer = null;   // Ebene des aktuellen Titelbilds. Beim Wechsel blendet die 
 // und der Clip beginnt; bleibt es aus, steht das Standbild.
 function coverSet(c) {
   stage.classList.toggle('has-cover', !!c);
+  stage.classList.toggle('teilbild', !!(c && c.mobileH));   // am Handy liegt das Foto als Band im oberen Teil – das große Wort rückt mit
   if (!c) { cov.querySelectorAll('video').forEach(v => v.pause()); return; }
   if (cov.dataset.src === c.video) { coverVisible(true); return; }
   cov.dataset.src = c.video;
@@ -582,7 +583,7 @@ function texte() {
   [...picker.children].forEach((b, k) => { b.textContent = T(S[k].tab); });
   document.querySelectorAll('.dot').forEach(d => d.classList.toggle('zu', !st.open));
   $('st-lang').textContent = st.label;
-  $('st-kurz').textContent = st.open ? (AZ.lang === 'en' ? 'till' : 'bis') + ' ' + st.until : st.next ? st.next.replace(/^(um|at) /, T('ab') + ' ').replace(/ (um|at) /, ' ') : T('Geschlossen');   // am Handy ganz kurz
+  $('st-kurz').textContent = st.open ? (AZ.lang === 'en' ? 'till' : 'bis') + ' ' + st.until : st.next ? st.next.replace(/^(um|at) /, T('ab') + ' ').replace(/ (um|at) /, ' ').replace(/^(morgen|tomorrow) /, T('ab') + ' ') : T('Geschlossen');   // am Handy ganz kurz
   $('tel').innerHTML = AZ.icon('tel') + AZ.tel.text;
   $('dcall').innerHTML = AZ.icon('tel') + T('Anrufen');
   $('zcall').innerHTML = AZ.icon('tel') + T('Anrufen &amp; bestellen');

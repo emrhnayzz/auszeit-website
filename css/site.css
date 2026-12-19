@@ -511,6 +511,7 @@ body:not(.s-karte) .zweiter{display:block}
 @media (max-width:760px){
   .arrow,.kick{display:none}
   .word span{--wy:-29svh}
+  .teilbild .word span{--wy:-23svh}
   .dish{top:38%;width:min(40svh,74vw);translate:-50% -50%}
   .info{left:20px;right:20px;top:calc(38% + min(20svh,37vw) + 14px);bottom:auto;max-width:none;text-align:center}
   .info h1{font-size:23px}
@@ -565,16 +566,16 @@ body:not(.s-karte) .zweiter{display:block}
   .pill{min-width:0;gap:6px;padding:6px 8px;font-size:13px}
   .kopf{gap:8px;padding:0 14px}
   /* Am Handy das ganze Zeichen in klein: Streifen, Schriftzug, Emblem mit der Uhr. Die Höhe wächst mit der Breite des Schirms. */
-  .logo{height:clamp(24px,7.4vw,32px);gap:5px}
+  .logo{height:clamp(24px,7vw,32px);gap:5px}
   .lg-s{aspect-ratio:auto;width:10px;border-radius:3px}
   .lg-w{aspect-ratio:var(--wm1-r,4.8);-webkit-mask-image:var(--wm1);mask-image:var(--wm1)}   /* am Handy ohne die winzige Unterzeile */
   .sprache a[aria-current]{display:none}   /* am Handy genügt der Knopf zur anderen Sprache */
 }
+@media (max-width:390px){.pill{gap:5px;padding:6px 7px;font-size:12px}}   /* schmale Handys: der Status bleibt ganz lesbar */
 @media (max-width:360px){
   .kopf{gap:8px;padding:0 14px}
   .logo{height:25px}
   #menu.katman:not(.flach) .lay-body,#menu.wisch:not(.flach) .lay-body{padding:16px 14px 14px}
-  .pill{gap:5px;padding:6px 8px;font-size:13px}
   .sprache a{min-width:32px;height:32px}
 }
 @media (max-width:340px){.logo .lg-s{display:none}.logo{height:24px}.pill{gap:4px;padding:6px 7px;font-size:12px}}   /* sehr schmal: Schriftzug und Emblem, ohne Streifen */
