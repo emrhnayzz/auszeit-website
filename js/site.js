@@ -623,7 +623,7 @@ function texte() {
   paint(cur);
 }
 
-// Öffnungszeiten kurz gefasst: Tage mit gleichen Zeiten stehen in einer Zeile (Mo, Mi–Fr)
+// Öffnungszeiten kurz gefasst: Tage mit gleichen Zeiten stehen in einer Zeile (Mo, Mi, Do)
 function zeitenKurz() {
   const folge = [1, 2, 3, 4, 5, 6, 0], kurz = d => T(AZ.DAYS[d]).slice(0, AZ.lang === 'en' ? 3 : 2), gruppen = new Map();
   folge.forEach((d, i) => {
