@@ -63,7 +63,7 @@
     const desc = (c.sizes ? it[5] : it[4]) || '';
     const cell = (size, p) => add && p != null ? AZ.addBtn(c, i, size) : `<span class="mz-p">${size ? `<small>${AZ.t(size)}</small>` : ''}${AZ.fmt(p)}</span>`;
     const price = c.sizes ? cell('klein', it[3]) + cell('groß', it[2]) : cell('', it[2]);
-    return `<li class="mz-item" data-t="${tags}" data-q="${(nr || '') + ' ' + name.toLowerCase() + (shown !== name ? ' ' + shown.toLowerCase() : '')}">
+    return `<li class="mz-item" data-t="${tags}" data-q="${[nr || '', name, shown !== name ? shown : '', desc, AZ.t(desc) !== desc ? AZ.t(desc) : ''].join(' ').toLowerCase()}">
       <span class="mz-n">${nr ? `<i>${nr}</i>` : ''}<b>${shown}</b> ${tags.includes('s') ? `<em class="mz-tag s">${AZ.t('scharf')}</em>` : ''}${tags.includes('v') ? `<em class="mz-tag v">${AZ.t('vegetarisch')}</em>` : ''}${orig ? `<small lang="de">${orig}</small>` : ''}${desc ? `<small>${AZ.t(desc)}</small>` : ''}</span>${price}</li>`;
   };
   const catHtml = (c, add) => `<section class="mz-cat" id="${c.id}"><header><h3>${AZ.catName(c)}</h3>${c.note ? `<p>${AZ.t(c.note)}</p>` : ''}</header><ul>${c.items.map((it, i) => itemHtml(c, it, i, add)).join('')}</ul></section>`;
@@ -72,7 +72,7 @@
     root.classList.add('mz');
     root.innerHTML = `
       <div class="mz-tools">
-        <label class="mz-search">${AZ.icon('search')}<input type="search" placeholder="${AZ.t('Gericht oder Nummer suchen …')}" aria-label="${AZ.t('Speisekarte durchsuchen')}"></label>
+        <label class="mz-search">${AZ.icon('search')}<input type="search" placeholder="${AZ.t('Gericht oder Zutat suchen …')}" aria-label="${AZ.t('Speisekarte durchsuchen')}"></label>
         <div class="mz-filters">
           <button type="button" data-f="v" aria-pressed="false">${AZ.t('Vegetarisch')}</button>
           <button type="button" data-f="s" aria-pressed="false">${AZ.t('Scharf')}</button>
