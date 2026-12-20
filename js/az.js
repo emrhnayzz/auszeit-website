@@ -15,7 +15,8 @@
     tel: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    filter: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
   };
   AZ.icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
@@ -56,28 +57,56 @@
     return { key: c.id + ':' + b.dataset.i + ':' + size, nr: it[0], name: it[1], cat: c.name, size, price: size === 'klein' ? it[3] : it[2] };
   };
 
+  // Zutaten, nach denen sich die Karte filtern lässt: Schlüssel, Name deutsch und englisch, Muster für Name und Zutaten
+  // des Gerichts, Muster zum Hervorheben in der Zutatenzeile (beide Sprachen).
+  const ZUTAT = [
+    ['doener', 'Dönerfleisch', 'Doner meat', /Döner/i, /Dönerfleisch|doner meat/],
+    ['huhn', 'Hähnchen', 'Chicken', /Hähnchen|Chicken/i, /Hähnchenbrust|chicken breast/],
+    ['schinken', 'Schinken', 'Ham', /Schinken|Prosciutto/i, /Schinken|\bham\b/],
+    ['salami', 'Salami', 'Salami', /Salami/i, /Salami/],
+    ['sucuk', 'Sucuk', 'Sucuk', /Sucuk|Knoblauchwurst/i, /Sucuk|Knoblauchwurst|garlic sausage/],
+    ['thunfisch', 'Thunfisch', 'Tuna', /Thunfisch|Tonno/i, /Thunfisch|tuna/],
+    ['pilze', 'Pilze', 'Mushrooms', /Pilz|Funghi/i, /Pilzen?|mushrooms/],
+    ['broccoli', 'Broccoli', 'Broccoli', /Broccoli/i, /Broccoli/],
+    ['paprika', 'Paprika', 'Peppers', /Paprika/i, /Paprika|bell pepper|peppers/],
+    ['spinat', 'Spinat', 'Spinach', /Spinat/i, /Spinat|spinach/],
+    ['hollandaise', 'Hollandaise', 'Hollandaise', /Hollandaise/i, /Hollandaise/]
+  ];
+  const KOST = [['v', 'Vegetarisch'], ['s', 'Scharf']];
+
   const itemHtml = (c, it, i, add) => {
     const nr = it[0], name = it[1], shown = AZ.tn(name);
     const orig = AZ.lang === 'en' && AZ.dict && AZ.dict[name] ? name.replace(/ \(.*\)$/, '') : '';   // übersetzt: der Name von der Karte bleibt klein darunter stehen
     const tags = (c.sizes ? it[4] : it[3]) || '';
     const desc = (c.sizes ? it[5] : it[4]) || '';
+    const merkmale = [...tags, ...ZUTAT.filter(z => z[3].test(name + ' ' + desc)).map(z => z[0])].join(' ');
     const cell = (size, p) => add && p != null ? AZ.addBtn(c, i, size) : `<span class="mz-p">${size ? `<small>${AZ.t(size)}</small>` : ''}${AZ.fmt(p)}</span>`;
     const price = c.sizes ? cell('klein', it[3]) + cell('groß', it[2]) : cell('', it[2]);
-    return `<li class="mz-item" data-t="${tags}" data-q="${[nr || '', name, shown !== name ? shown : '', desc, AZ.t(desc) !== desc ? AZ.t(desc) : ''].join(' ').toLowerCase()}">
-      <span class="mz-n">${nr ? `<i>${nr}</i>` : ''}<b>${shown}</b> ${tags.includes('s') ? `<em class="mz-tag s">${AZ.t('scharf')}</em>` : ''}${tags.includes('v') ? `<em class="mz-tag v">${AZ.t('vegetarisch')}</em>` : ''}${orig ? `<small lang="de">${orig}</small>` : ''}${desc ? `<small>${AZ.t(desc)}</small>` : ''}</span>${price}</li>`;
+    return `<li class="mz-item" data-t="${tags}" data-f="${merkmale}" data-q="${[nr || '', name, shown !== name ? shown : '', desc, AZ.t(desc) !== desc ? AZ.t(desc) : ''].join(' ').toLowerCase()}">
+      <span class="mz-n">${nr ? `<i>${nr}</i>` : ''}<b>${shown}</b> ${tags.includes('s') ? `<em class="mz-tag s">${AZ.t('scharf')}</em>` : ''}${tags.includes('v') ? `<em class="mz-tag v">${AZ.t('vegetarisch')}</em>` : ''}${orig ? `<small lang="de">${orig}</small>` : ''}${desc ? `<small class="mz-d">${AZ.t(desc)}</small>` : ''}</span>${price}</li>`;
   };
   const catHtml = (c, add) => `<section class="mz-cat" id="${c.id}"><header><h3>${AZ.catName(c)}</h3>${c.note ? `<p>${AZ.t(c.note)}</p>` : ''}</header><ul>${c.items.map((it, i) => itemHtml(c, it, i, add)).join('')}</ul></section>`;
 
   AZ.renderMenu = function (root, opts = {}) {
+    const chip = (f, text) => `<button type="button" data-f="${f}" aria-pressed="false">${text}<small></small></button>`;
+    const label = f => { const z = ZUTAT.find(z => z[0] === f); return z ? z[AZ.lang === 'en' ? 2 : 1] : AZ.t(KOST.find(k => k[0] === f)[1]); };
     root.classList.add('mz');
     root.innerHTML = `
       <div class="mz-tools">
         <label class="mz-search">${AZ.icon('search')}<input type="search" placeholder="${AZ.t('Gericht oder Zutat suchen …')}" aria-label="${AZ.t('Speisekarte durchsuchen')}"></label>
-        <div class="mz-filters">
-          <button type="button" data-f="v" aria-pressed="false">${AZ.t('Vegetarisch')}</button>
-          <button type="button" data-f="s" aria-pressed="false">${AZ.t('Scharf')}</button>
+        <button type="button" class="mz-fbtn" aria-expanded="false" aria-haspopup="dialog">${AZ.icon('filter')}<span>${AZ.t('Filter')}</span><b hidden></b></button>
+        <div class="mz-fshade" hidden></div>
+        <div class="mz-fpanel" role="dialog" aria-label="${AZ.t('Filter')}" tabindex="-1" hidden>
+          <header><b>${AZ.t('Filter')}</b><button type="button" class="mz-fzu" aria-label="${AZ.t('Schließen')}">×</button></header>
+          <p class="mz-fh">${AZ.t('Ernährung')}</p>
+          <div class="mz-filters">${KOST.map(k => chip(k[0], AZ.t(k[1]))).join('')}</div>
+          <p class="mz-fh">${AZ.t('Mit …')}</p>
+          <div class="mz-filters">${ZUTAT.map(z => chip(z[0], label(z[0]))).join('')}</div>
+          <p class="mz-fnote">${AZ.t('Zutaten laut Karte. Bei Allergien bitte im Lokal nachfragen.')}</p>
+          <footer><button type="button" class="mz-clear">${AZ.t('Zurücksetzen')}</button><button type="button" class="mz-fzeig"></button></footer>
         </div>
       </div>
+      <div class="mz-aktiv" hidden></div>
       <nav class="mz-cats" aria-label="${AZ.t('Kategorien')}">${AZ.menu.map(c => `<a href="#${c.id}">${AZ.catName(c)}</a>`).join('')}</nav>
       <div class="mz-list">${AZ.menu.map(c => catHtml(c, opts.add)).join('')}</div>
       <p class="mz-empty" hidden>${AZ.t('Nichts gefunden. Ruf uns einfach an – wir helfen gern.')}</p>`;
@@ -88,27 +117,91 @@
     const nav = root.querySelector('.mz-cats');
     const links = [...nav.querySelectorAll('a')];
     const empty = root.querySelector('.mz-empty');
+    const fbtn = root.querySelector('.mz-fbtn'), panel = root.querySelector('.mz-fpanel'), shade = root.querySelector('.mz-fshade'), aktiv = root.querySelector('.mz-aktiv');
+    const chips = [...panel.querySelectorAll('[data-f]')];
     const active = new Set();
+    const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const treffer = (n, zeigen) => AZ.t((n === 1 ? '1' : '{n}') + ' Treffer' + (zeigen ? ' zeigen' : '')).replace('{n}', n);
+    let bereit = false;
+    items.forEach(el => { el._f = new Set(el.dataset.f.split(' ')); el._m = ''; const d = el.querySelector('.mz-d'); if (d) el._d = d.textContent; });
 
     function apply() {
-      const q = input.value.trim().toLowerCase();
-      let any = false;
+      const q = input.value.trim().toLowerCase(), wahl = [...active];
+      const sucht = el => !q || el.dataset.q.includes(q);
+      const muster = ZUTAT.filter(z => active.has(z[0])).map(z => z[4].source).join('|'), re = muster && new RegExp(muster, 'gi');
+      let n = 0;
       items.forEach(el => {
-        el.hidden = !((!q || el.dataset.q.includes(q)) && [...active].every(f => el.dataset.t.includes(f)));
+        const da = sucht(el) && wahl.every(f => el._f.has(f));
+        el.hidden = !da;
+        if (da) n++;
+        if (el._d != null && el._m !== muster) {   // die gewählten Zutaten stehen in der Zutatenzeile fett
+          el._m = muster;
+          el.querySelector('.mz-d').innerHTML = re ? esc(el._d).replace(re, '<mark>$&</mark>') : esc(el._d);
+        }
       });
       cats.forEach((c, i) => {
         const vis = !!c.querySelector('.mz-item:not([hidden])');
-        c.hidden = !vis; links[i].hidden = !vis; any = any || vis;
+        c.hidden = !vis; links[i].hidden = !vis;
       });
-      empty.hidden = any;
+      empty.hidden = n > 0;
+      // An jedem Filter steht, wie viele Gerichte mit ihm übrig blieben. Führt einer ins Leere, lässt er sich nicht wählen.
+      chips.forEach(b => {
+        const f = b.dataset.f, an = active.has(f);
+        const z = an ? n : items.filter(el => el._f.has(f) && sucht(el) && wahl.every(g => el._f.has(g))).length;
+        b.setAttribute('aria-pressed', an);
+        b.lastChild.textContent = z;
+        b.disabled = !an && !z;
+      });
+      const marke = fbtn.querySelector('b');
+      marke.hidden = !active.size;
+      marke.textContent = active.size;
+      fbtn.classList.toggle('an', active.size > 0);
+      panel.querySelector('.mz-fzeig').textContent = active.size || q ? treffer(n, true) : AZ.t('Fertig');
+      panel.querySelector('.mz-clear').disabled = !active.size;
+      aktiv.hidden = !active.size;
+      aktiv.innerHTML = !active.size ? '' : `<span>${treffer(n)}</span>` +
+        wahl.map(f => `<button type="button" data-x="${f}" aria-label="${label(f)} ${AZ.t('entfernen')}">${label(f)}<i aria-hidden="true">×</i></button>`).join('') +
+        (active.size > 2 ? `<button type="button" class="mz-clear">${AZ.t('Alle löschen')}</button>` : '');
+      if (bereit) root.dispatchEvent(new CustomEvent('mz-filter'));
     }
     input.addEventListener('input', apply);
-    root.querySelectorAll('.mz-filters button').forEach(b => b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      if (on) active.add(b.dataset.f); else active.delete(b.dataset.f);
+
+    // Die Auswahl liegt in einer Tafel: am Rechner klappt sie unter der Suche auf, am Handy schiebt sie sich von unten ins Bild.
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lauf = 0;
+    function tafel(an) {
+      if (an === !panel.hidden && !lauf) return;
+      const nr = ++lauf, unten = matchMedia('(max-width:980px)').matches;
+      const zu = unten ? { transform: 'translateY(100%)' } : { opacity: 0, transform: 'translateY(-8px)' }, auf = { opacity: 1, transform: 'none' };
+      const fertig = () => { if (nr !== lauf) return; lauf = 0; if (!an) panel.hidden = shade.hidden = true; };
+      fbtn.setAttribute('aria-expanded', an);
+      if (an) { panel.hidden = shade.hidden = false; panel.focus({ preventScroll: true }); }
+      else if (panel.contains(document.activeElement)) fbtn.focus({ preventScroll: true });
+      if (ruhig || !panel.animate) return fertig();
+      panel.getAnimations().forEach(a => a.cancel());
+      panel.animate(an ? [zu, auf] : [auf, zu], { duration: an ? 320 : 220, easing: an ? 'cubic-bezier(.2,.8,.2,1)' : 'ease-in', fill: an ? 'none' : 'forwards' }).finished.then(fertig, fertig);
+      shade.getAnimations().forEach(a => a.cancel());
+      shade.animate({ opacity: an ? [0, 1] : [1, 0] }, { duration: 220, fill: 'forwards' });
+    }
+    fbtn.addEventListener('click', () => tafel(panel.hidden || fbtn.getAttribute('aria-expanded') !== 'true'));
+    shade.addEventListener('click', () => tafel(false));
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.f) { if (active.has(b.dataset.f)) active.delete(b.dataset.f); else active.add(b.dataset.f); apply(); }
+      else if (b.classList.contains('mz-clear')) { active.clear(); apply(); }
+      else tafel(false);   // Schließen oder „Treffer zeigen“
+    });
+    aktiv.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.x) active.delete(b.dataset.x); else active.clear();
       apply();
-    }));
+      if (!active.size) fbtn.focus({ preventScroll: true });
+    });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && fbtn.getAttribute('aria-expanded') === 'true') { e.stopPropagation(); tafel(false); fbtn.focus({ preventScroll: true }); } });
+    apply();
+    bereit = true;
 
     // Aktive Kategorie in der Leiste markieren und in Sicht halten
     if (opts.spy === false) return;   // die Seite markiert die aktive Rubrik selbst

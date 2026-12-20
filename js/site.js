@@ -1158,12 +1158,19 @@ menuEl.addEventListener('input', flachPruefen);
 menuEl.addEventListener('click', e => {
   const v = e.target.closest('.mz-view button');
   if (v) return ansichtSetzen(v.dataset.v);
-  if (e.target.closest('.mz-filters button')) flachPruefen();
 });
+menuEl.addEventListener('mz-filter', flachPruefen);   // die Karte meldet jede Änderung an Suche und Filtern
 
 // ---------- Bestellzettel: reine Merkhilfe im Browser des Gastes, es wird nichts abgeschickt ----------
 const cart = new Map();
-try { JSON.parse(localStorage.getItem('az-zettel') || '[]').forEach(x => cart.set(x.key, x)); } catch (e) {}
+// Was nicht mehr zur Karte passt (Gericht verschoben oder gestrichen, Preis geändert), fällt beim Laden weg.
+try {
+  JSON.parse(localStorage.getItem('az-zettel') || '[]').forEach(x => {
+    const [id, i, size] = String(x.key).split(':'), c = AZ.cat(id), it = c && c.items[+i];
+    if (it && it[1] === x.name && (size === 'klein' ? it[3] : it[2]) === x.price) cart.set(x.key, x);
+  });
+} catch (e) {}
+const merken = () => { try { localStorage.setItem('az-zettel', JSON.stringify([...cart.values()])); } catch (e) {} };
 // Der Zettel merkt sich nur, welches Gericht gemeint ist – Name und Rubrik kommen in der gewählten Sprache aus der Karte.
 const view = x => { const [id, i, size] = x.key.split(':'), c = AZ.cat(id), it = c && c.items[+i]; return it ? { nr: it[0], name: AZ.tn(it[1]), cat: AZ.catName(c), size: size ? T(size) : '' } : x; };
 const title = x => { const v = view(x); return (v.nr ? T('Nr.') + ' ' + v.nr + ' ' : '') + v.name; };
@@ -1198,18 +1205,22 @@ function draw(still) {
       if (neu) {
         li = document.createElement('li');
         li.dataset.k = x.key;
-        li.innerHTML = '<div class="zn"><b></b><small></small></div><div class="zq"><button type="button" data-d="-1">−</button><span></span><button type="button" data-d="1">+</button></div><em></em>';
-        li.querySelectorAll('button').forEach(b => { b.dataset.k = x.key; });
+        li.innerHTML = '<div class="zn"><b></b><small></small> <button type="button" class="zw"></button></div><div class="zq"><button type="button" data-d="-1">−</button><span></span><button type="button" data-d="1">+</button></div><em></em><input class="zwi" type="text" maxlength="60" enterkeyhint="done" autocomplete="off" hidden>';
+        li.querySelectorAll('.zq button').forEach(b => { b.dataset.k = x.key; });
         z.appendChild(li);
       }
       zeilen.delete(x.key);
-      const [minus, plus] = li.querySelectorAll('button');
+      const [minus, plus] = li.querySelectorAll('.zq button'), wunsch = li.querySelector('.zw'), feld = li.querySelector('.zwi');
       minus.setAttribute('aria-label', T('Eins weniger'));
       plus.setAttribute('aria-label', T('Eins mehr'));
       li.querySelector('b').innerHTML = title(x);
       li.querySelector('small').innerHTML = v.cat + (v.size ? ' · ' + v.size : '');
       li.querySelector('.zq span').textContent = x.qty;
       li.querySelector('em').textContent = AZ.fmt(x.qty * x.price);
+      wunsch.textContent = T('+ Wunsch');
+      feld.placeholder = T('z. B. ohne Zwiebeln');
+      feld.setAttribute('aria-label', T('Wunsch zu diesem Gericht'));
+      if (document.activeElement !== feld) { feld.value = x.note || ''; feld.hidden = !x.note; wunsch.hidden = !!x.note; }
       if (neu && !ruhig && war) klappen(li, true);
     });
     zeilen.forEach(li => { if (ruhig) li.remove(); else { li._weg = true; li.style.pointerEvents = 'none'; klappen(li, false); } });
@@ -1237,7 +1248,7 @@ function draw(still) {
   $('dcount').textContent = count;
   hinweis();
   $('dsum').textContent = count ? AZ.fmt(sum) : T('noch leer');
-  try { localStorage.setItem('az-zettel', JSON.stringify(items)); } catch (e) {}
+  merken();
 }
 // Ein Gericht kommt auf den Zettel: ein kleines Bild der Rubrik fliegt im Bogen vom Preis zum Zettel (am Handy zur Leiste unten),
 // erst bei der Ankunft zählt der Zettel weiter und nickt kurz.
@@ -1350,12 +1361,35 @@ document.addEventListener('click', e => {
     }
   }
 });
+// Wunsch zu einem Gericht („ohne Zwiebeln“): eine Zeile zum Beschreiben, die nur da ist, wenn sie gebraucht wird.
+$('zlist').addEventListener('click', e => {
+  const w = e.target.closest('.zw');
+  if (!w) return;
+  const li = w.closest('li'), feld = li.querySelector('.zwi'), h = li.offsetHeight;
+  w.hidden = true;
+  feld.hidden = false;
+  hoeheWeich(li, h);
+  feld.focus({ preventScroll: true });
+});
+$('zlist').addEventListener('input', e => {
+  const x = e.target.matches('.zwi') && cart.get(e.target.closest('li').dataset.k);
+  if (x) { x.note = e.target.value.trim(); merken(); }
+});
+$('zlist').addEventListener('focusout', e => {
+  if (!e.target.matches('.zwi')) return;
+  const li = e.target.closest('li'), x = cart.get(li.dataset.k), text = (x && x.note) || '', h = li.offsetHeight;
+  e.target.value = text;
+  e.target.hidden = !text;
+  li.querySelector('.zw').hidden = !!text;
+  if (!text) hoeheWeich(li, h);
+});
+$('zlist').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.zwi')) e.target.blur(); });
 $('dopen').addEventListener('click', () => sheet(true));
 $('zclose').addEventListener('click', () => sheet(false));
 $('shade').addEventListener('click', () => sheet(false));
 $('zclear').addEventListener('click', () => { cart.clear(); draw(); });
 $('zcopy').addEventListener('click', async () => {
-  const lines = [...cart.values()].map(x => `${x.qty}× ${title(x)}${x.size ? ' (' + view(x).size + ')' : ''}`);
+  const lines = [...cart.values()].map(x => `${x.qty}× ${title(x)}${x.size ? ' (' + view(x).size + ')' : ''}${x.note ? ' – ' + x.note : ''}`);
   try { await navigator.clipboard.writeText([T('Bestellung bei Aus:Zeit'), ...lines, T('Summe') + ': ' + $('zsum').textContent].join('\n')); $('zcopy').textContent = T('Kopiert ✓'); }
   catch (e) { $('zcopy').textContent = T('Kopieren hier nicht möglich'); }
   setTimeout(() => { $('zcopy').textContent = T('Zettel kopieren'); }, 1800);

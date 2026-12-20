@@ -30,6 +30,7 @@ Danach <http://localhost:8000> öffnen.
 ## Inhalte pflegen
 
 - Gerichte, Zutaten, Preise und Öffnungszeiten stehen in `js/menu.js`. Die Suche auf der Karte findet auch Zutaten.
+- Nach welchen Zutaten sich die Karte filtern lässt, steht in der Liste `ZUTAT` in `js/az.js`. Die Filter lesen Name und Zutatenzeile der Gerichte, neue Gerichte sind also von selbst dabei.
 - Englische Übersetzungen stehen in `js/en.js`; fehlt ein Eintrag, bleibt der deutsche Text stehen.
 - Ein neues Foto braucht drei Dateien gleichen Namens: `img/name.avif`, `img/name.jpg` und `img/klein/name.avif`. Der Name kommt in die Liste `FOTOS` in `js/site.js`.
 - Nach jeder Änderung an CSS oder JavaScript die Nummer hinter `?v=` in `index.html` erhöhen. Sonst zeigen Browser noch eine Weile die alte Fassung.

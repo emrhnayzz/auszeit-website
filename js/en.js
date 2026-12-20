@@ -54,6 +54,11 @@
     'Speisekarte durchsuchen': 'Search the menu', 'Nichts gefunden. Ruf uns einfach an – wir helfen gern.': 'Nothing found. Just give us a call – we are happy to help.',
     'Impressum': 'Legal notice', 'Datenschutz': 'Privacy', 'Allergene &amp; Zusatzstoffe': 'Allergens &amp; additives',
 
+    'Ernährung': 'Diet', 'Mit …': 'With …', 'Schließen': 'Close', 'Zurücksetzen': 'Reset', 'Alle löschen': 'Clear all', 'Fertig': 'Done', 'entfernen': '– remove',
+    '{n} Treffer': '{n} results', '1 Treffer': '1 result', '{n} Treffer zeigen': 'Show {n} results', '1 Treffer zeigen': 'Show 1 result',
+    'Zutaten laut Karte. Bei Allergien bitte im Lokal nachfragen.': 'Ingredients as listed on our menu. If you have allergies, please ask us.',
+    '+ Wunsch': '+ Request', 'z. B. ohne Zwiebeln': 'e.g. no onions', 'Wunsch zu diesem Gericht': 'Special request for this dish',
+
     // ---- Karte: Rubriken und Hinweise ----
     'Bei jedem Frühstück ist ein Pott Kaffee oder Tee enthalten, für Kinder ein Apfelsaft, Wasser oder ein kleiner Kakao.': 'Every breakfast includes a mug of coffee or tea – for children an apple juice, water or a small hot chocolate.',
     'Alle mit Tomatensauce und Käse · groß Ø 28 cm, klein Ø 22 cm. Jede Pizza ist auch als Familienpizza erhältlich.': 'All with tomato sauce and cheese · large Ø 28 cm, small Ø 22 cm. Every pizza is also available as a family-size pizza.',

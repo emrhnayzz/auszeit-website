@@ -277,12 +277,14 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
 .mz-view button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 #menu.flach .lay-pic{display:none}
 /* Liste: links ein kleines Bild der Rubrik, das beim Blättern mitläuft */
-/* Ist die Spalte schmal, bekommt bei zwei Preisen der Name eine eigene Zeile – sonst läuft er unter die Knöpfe */
+/* Ist die Spalte schmal, werden bei zwei Preisen die Knöpfe schmal: oben die Größe, darunter der Preis – so bleibt alles in einer Zeile */
 .lay-body{container-type:inline-size}
 #menu .mz-n{overflow-wrap:anywhere}
-@container (max-width:340px){
-  .mz-item:has(.mz-p ~ .mz-p){flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
-  .mz-item:has(.mz-p ~ .mz-p) .mz-n{flex:1 1 100%}
+@container (max-width:400px){
+  .mz-item:has(.mz-p ~ .mz-p){align-items:flex-start;gap:6px}
+  .mz-item:has(.mz-p ~ .mz-p) .mz-n{margin-right:4px;padding-top:2px}
+  .mz-item:has(.mz-p ~ .mz-p) .mz-p{position:relative;min-width:72px;min-height:46px;padding:5px 9px 6px;font-size:15px}
+  .mz-item:has(.mz-p ~ .mz-p) .mz-add::after{position:absolute;top:3px;left:9px;margin:0;font-size:13px}
 }
 #menu.katman:not(.flach) .mz-list{display:flex;flex-direction:column;gap:22px;padding:14px 0 12px}
 #menu.katman:not(.flach) .mz-cat{position:sticky;top:var(--st,var(--ltop,140px));display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);min-height:calc(100svh - var(--ltop,140px) - var(--lbot));padding:0;overflow:clip;border:1px solid var(--line);border-radius:26px;background:var(--card);box-shadow:0 -22px 46px -30px rgba(33,21,15,.5);will-change:transform}
@@ -488,7 +490,13 @@ body:not(.s-karte) .zweiter{display:block}
 .fende a{color:inherit}
 .sig{font-style:italic}
 
-@media (min-width:1240px){#menu.flach .mz-cat ul{columns:2}}
+@media (min-width:1240px){   /* Trefferliste zweispaltig: die Spalten sind schmal, also auch hier die schmalen Preisknöpfe */
+  #menu.flach .mz-cat ul{columns:2}
+  #menu.flach .mz-item:has(.mz-p ~ .mz-p){align-items:flex-start;gap:6px}
+  #menu.flach .mz-item:has(.mz-p ~ .mz-p) .mz-n{margin-right:4px;padding-top:2px}
+  #menu.flach .mz-item:has(.mz-p ~ .mz-p) .mz-p{position:relative;min-width:72px;min-height:46px;padding:5px 9px 6px;font-size:15px}
+  #menu.flach .mz-item:has(.mz-p ~ .mz-p) .mz-add::after{position:absolute;top:3px;left:9px;margin:0;font-size:13px}
+}
 @media (max-width:1500px){.lg-s.r{display:none}}
 @media (max-width:1400px){.pill .lang{display:none}.pill .kurz{display:inline}}
 @media (max-width:1200px){.links{gap:18px}.kopf .tel{gap:0;width:44px;padding:0;justify-content:center;font-size:0}}
@@ -630,3 +638,46 @@ body:not(.s-karte) .zweiter{display:block}
   .gross-pfeil.nach{right:calc(50% - 100px)}
   .gross-zahl{bottom:30px}
 }
+
+
+/* ---------- Filter der Karte: ein Knopf neben der Suche, die Auswahl liegt in einer Tafel (am Handy ein Blatt von unten) ---------- */
+.mz-tools{position:relative}
+.mz-fbtn{display:inline-flex;align-items:center;gap:8px;flex:none;height:48px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--field);font-size:15px;font-weight:600;transition:background-color .3s,border-color .3s,color .3s}
+.mz-fbtn svg{width:18px;height:18px}
+.mz-fbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--on-accent);color:var(--accent);font-size:12.5px}
+.mz-fbtn.an{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mz-fbtn[aria-expanded=true]:not(.an){border-color:var(--fg)}
+.mz-fshade{position:fixed;inset:0;z-index:66}
+.mz-fpanel{position:absolute;top:calc(100% + 10px);left:0;z-index:67;width:min(470px,100%);padding:20px 22px 18px;border-radius:20px;background:var(--papier);box-shadow:0 0 0 1px rgba(33,21,15,.07),0 26px 50px -20px rgba(33,21,15,.5);outline:none}
+.mz-fpanel header{display:flex;align-items:center;justify-content:space-between}
+.mz-fpanel header b{font-family:var(--font-head);font-weight:800;font-size:24px}
+.mz-fzu{width:38px;height:38px;margin-right:-8px;border:0;border-radius:50%;background:none;font-size:26px;line-height:1}
+.mz-fh{margin:14px 0 8px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.mz-fpanel .mz-filters{flex-wrap:wrap}
+.mz-fpanel .mz-filters button{gap:7px;height:38px;padding:0 13px;background:var(--field)}
+.mz-fpanel .mz-filters button[aria-pressed=true]{background:var(--accent)}
+.mz-fpanel .mz-filters button:disabled{opacity:.35;cursor:default}
+.mz-fpanel .mz-filters small{font-size:12px;font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+.mz-fnote{margin:14px 0 0;color:var(--muted);font-size:12px}
+.mz-fpanel footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(33,21,15,.28)}
+.mz-clear{padding:6px 2px;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.mz-clear:disabled{opacity:.45;text-decoration:none;cursor:default}
+.mz-fzeig{height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700}
+.mz-aktiv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px}
+.mz-aktiv span{margin-right:4px;color:var(--muted);font-size:14px;font-weight:600}
+.mz-aktiv button[data-x]{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 9px 0 13px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:600}
+.mz-aktiv i{font-style:normal;font-size:17px;line-height:1;opacity:.8}
+.mz-d mark{background:none;color:var(--fg);font-weight:700}
+@media (max-width:980px){
+  .mz-fshade{background:rgba(20,12,8,.5);touch-action:none}
+  .mz-fpanel{position:fixed;inset:auto 0 0 0;width:auto;max-height:84svh;overflow:auto;overscroll-behavior:contain;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+}
+@media (max-width:1100px){.mz-search{flex-basis:100%}}   /* wird es eng, steht die Suche allein in der ersten Zeile */
+
+/* ---------- Bestellzettel: Wunsch zu einem Gericht ---------- */
+.zw{margin-left:4px;padding:0;border:0;background:none;color:var(--muted);font-size:13px;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:3px}
+@media (hover:hover){.zw:hover{color:var(--accent)}}
+.zwi{grid-column:1 / -1;width:100%;height:32px;margin-top:-4px;padding:0 2px;border:0;border-bottom:1px dotted rgba(33,21,15,.5);border-radius:0;background:none;color:var(--fg);font:italic 14px/1.2 var(--font-body);outline:none}
+.zwi:focus{border-bottom:1px solid var(--accent)}
+.zwi::placeholder{color:var(--muted);opacity:.85}
+@media (max-width:980px){.zwi{font-size:16px}}
