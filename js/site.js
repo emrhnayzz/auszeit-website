@@ -1320,20 +1320,25 @@ function add(x, btn) {
     { transform: `translateY(${dy}px) scale(.3)`, opacity: .9 }
   ], { duration: ms, fill: 'forwards' }).finished.then(() => { f.remove(); landen(x.key, neu); }, () => { f.remove(); landen(x.key, neu, true); });
 }
-// Zettel auf und zu. Am Handy schiebt er sich von unten ins Bild (CSS). Auf der Startseite am Rechner fährt er wie ein Bon aus einem
+// Zettel auf und zu. Am Handy gleitet er von unten ins Bild und der Hintergrund dunkelt ab (CSS). Auf der Startseite am Rechner fährt er wie ein Bon aus einem
 // Schlitz über der Marke: Das Blatt wandert nach oben, sichtbar ist nur, was schon über dem Schlitz liegt. Der Schatten kommt erst danach.
 const BON = [{ transform: 'translateY(100%)', clipPath: 'inset(0 -40px calc(100% - 10px) -40px)' }, { transform: 'none', clipPath: 'inset(-40px -40px -10px -40px)' }];
+// Die Zeilen des Zettels erscheinen beim Öffnen nacheinander (ab der neunten gemeinsam, damit niemand warten muss).
+const zeilenRein = (von, ab) => [...$('zlist').children].forEach((li, i) => li.animate([{ opacity: 0, transform: von }, { opacity: 1, transform: 'none' }], { duration: 300, delay: ab + Math.min(i, 8) * 55, easing: 'ease-out', fill: 'backwards' }));
 function sheet(open, sofort) {
   const z = $('zettel'), war = zettelOffen();
   if (sheet.lauf) { const l = sheet.lauf; sheet.lauf = null; l.cancel(); }
   sheet.an = open;
-  $('shade').hidden = !open || !schmal.matches;
-  if (!blatt() || sofort || calm || !z.animate || open === war) { z.classList.toggle('open', open); z.classList.toggle('satt', open); }
+  $('shade').classList.toggle('an', open && schmal.matches);
+  if (!blatt() || sofort || calm || !z.animate || open === war) {
+    z.classList.toggle('open', open); z.classList.toggle('satt', open);
+    if (open && !war && schmal.matches && !sofort && !calm && z.animate) zeilenRein('translateY(10px)', 210);
+  }
   else if (open) {
     z.classList.add('open');
     const l = sheet.lauf = z.animate(BON, { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
     l.finished.then(() => { if (sheet.lauf === l) { sheet.lauf = null; z.classList.add('satt'); } }, () => {});
-    [...$('zlist').children].forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 170 + i * 55, easing: 'ease-out', fill: 'backwards' }));   // die Zeilen erscheinen nacheinander
+    zeilenRein('translateX(-10px)', 170);
   } else {
     z.classList.remove('satt');
     const l = sheet.lauf = z.animate([BON[1], BON[0]], { duration: 280, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });

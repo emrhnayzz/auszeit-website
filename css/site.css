@@ -348,7 +348,10 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
 body:not(.s-karte) .zweiter{display:block}
 @media (hover:hover){.zweiter:hover{text-decoration:underline}}
 .fine{margin:10px 0 0;color:var(--muted);font-size:13px}
-.shade{position:fixed;inset:0;z-index:55;background:rgba(20,12,8,.5)}
+/* Abdunklung hinter dem Zettel am Handy: blendet weich ein und etwas schneller wieder aus */
+.shade{position:fixed;inset:0;z-index:55;background:rgba(20,12,8,.5);opacity:0;visibility:hidden;transition:opacity .32s ease,visibility 0s .32s}
+.shade.an{opacity:1;visibility:visible;transition:opacity .45s ease}
+@media (prefers-reduced-motion:reduce){.zettel,.shade{transition:none!important}}
 .dock{display:none}
 /* Blattkante unter der Bühne (Handy, Tablet): zeigt, dass die Seite weitergeht, und nennt die Speisekarte beim Namen */
 .weiter{display:none}
@@ -527,8 +530,8 @@ body:not(.s-karte) .zweiter{display:block}
   .tafel{gap:30px}
   .rubriken{padding-top:4px}
   .kgrid{grid-template-columns:minmax(0,1fr)}
-  .zettel{position:fixed;inset:auto 0 0 0;z-index:60;max-height:86svh;overflow:auto;border-radius:22px 22px 0 0;filter:none;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding-bottom:calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-  .zettel.open{transform:none}
+  .zettel{position:fixed;inset:auto 0 0 0;z-index:60;max-height:86svh;overflow:auto;border-radius:22px 22px 0 0;filter:none;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding-bottom:calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .38s cubic-bezier(.45,0,.4,1)}
+  .zettel.open{transform:none;transition:transform .58s cubic-bezier(.3,.05,.1,1)}   /* setzt sanft an, gleitet herein und läuft weich aus; zurück geht es etwas schneller */
   .zettel::after{display:none}
   .zettel::before{border-radius:22px 22px 0 0}
   .zclose{display:block}
