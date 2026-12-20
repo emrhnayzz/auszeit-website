@@ -276,6 +276,9 @@ body.s-karte .khead .h2{font-size:clamp(40px,6vw,76px)}
 .mz-view svg{width:17px;height:17px}
 .mz-view button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 #menu.flach .lay-pic{display:none}
+/* Die Trefferliste liegt ohne Karte direkt auf dem sandfarbenen Grund: Preisknöpfe dort weiß mit feinem Rand, sonst gehen sie im Grund unter */
+#menu.flach .mz-add{border-color:var(--line);background:var(--card);box-shadow:0 1px 2px rgba(33,21,15,.07)}
+@media (hover:hover){#menu.flach .mz-add:hover{border-color:var(--accent);background:var(--accent)}}
 /* Liste: links ein kleines Bild der Rubrik, das beim Blättern mitläuft */
 /* Ist die Spalte schmal, werden bei zwei Preisen die Knöpfe schmal: oben die Größe, darunter der Preis – so bleibt alles in einer Zeile */
 .lay-body{container-type:inline-size}
