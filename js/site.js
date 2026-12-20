@@ -121,43 +121,45 @@ const PIZZA_COVER = {
   rate: .7       // Abspieltempo: ruhiger als der Clip selbst
 };
 // Titelbilder aus echten, frei lizenzierten Fotos (Unsplash-Lizenz): Hintergrund angepasst, Essen unverändert.
+// mobileH: Am Handy würde ein Querformat, das die ganze Bühne füllt, das Gericht hinter die Schrift schieben. Darum reicht das Bild
+// dort vom oberen Rand bis zu dieser Höhe der Bühne und läuft nach unten weich aus – das Gericht steht über der Schrift.
 const BURGER_COVER = {   // Foto: unsplash.com/photos/uVPV_nV17Tw
   fit: [1.0103, 1.0311, .0042, .0011],
   poster: 'img/burger.avif',
-  video: 'video/burger.mp4', focus: '78%', mobileH: '56%', mobileTop: '14.5%', rate: .85, fade: 1
+  video: 'video/burger.mp4', focus: '78%', mobileH: '70%', rate: .85, fade: 1
 };
 const PIDE_COVER = {     // Foto: unsplash.com/photos/SA1Ni6jSImk
   fit: [1.0120, 1.0317, .0030, .0002],
   poster: 'img/pide.avif',
-  video: 'video/pide.mp4', focus: '66%', mobileH: '58%', mobileTop: '9%', rate: .85, fade: 1,
+  video: 'video/pide.mp4', focus: '66%', mobileH: '70%', rate: .85, fade: 1,
   shade: [.9, .55]   // die Pide reicht weit nach links: dort stärker abdunkeln
 };
 const CALZONE_COVER = {  // Foto: unsplash.com/photos/6jOG00umfag
   fit: [1.0119, 1.0314, .0030, .0009],
   poster: 'img/calzone.avif',
-  video: 'video/calzone.mp4', focus: '86%', mobileH: '56%', mobileTop: '13%', rate: .85, fade: 1
+  video: 'video/calzone.mp4', focus: '92%', mobileH: '72%', rate: .85, fade: 1
 };
 const FRUEH_COVER = {    // Foto: unsplash.com/photos/0-BNgxJhmOg
   fit: [1.0109, 1.0325, .0036, 0],
   poster: 'img/frueh.avif',
-  video: 'video/frueh.mp4', focus: '71%', mobileH: '62%', mobileTop: '9%', rate: .85, fade: 1,
+  video: 'video/frueh.mp4', focus: '71%', mobileH: '74%', rate: .85, fade: 1,
   shade: [.94, .7, .14]   // helles Bild: links stärker abdunkeln, damit die Schrift lesbar bleibt
 };
 const KAFFEE_COVER = {   // Foto: unsplash.com/photos/T3fFz5W0Foc
   fit: [1.0114, 1.0320, .0035, .0005],
   poster: 'img/kaffee.avif',
-  video: 'video/kaffee.mp4', focus: '82%', mobileH: '62%', mobileTop: '9%', rate: .85, fade: 1
+  video: 'video/kaffee.mp4', focus: '82%', mobileH: '74%', rate: .85, fade: 1
 };
 const NUDELN_COVER = {   // Foto: unsplash.com/photos/ycPasxXvN_0
   fit: [1.0113, 1.0335, .0035, -.0004],
   poster: 'img/nudeln.avif',
-  video: 'video/nudeln.mp4', focus: '91%', mobileH: '50%', mobileTop: '18%', rate: .85, fade: 1,
+  video: 'video/nudeln.mp4', focus: '91%', mobileH: '71%', rate: .85, fade: 1,
   shade: [.85, .45]
 };
 const SCHNITZEL_COVER = {   // Foto: unsplash.com/photos/MyfbM2QYF4o
   fit: [1.0117, 1.0320, .0031, .0002],
   poster: 'img/schnitzel.avif',
-  video: 'video/schnitzel.mp4', focus: '82%', mobileH: '48%', mobileTop: '14.5%', rate: .85, fade: 1,
+  video: 'video/schnitzel.mp4', focus: '82%', mobileH: '66%', rate: .85, fade: 1,
   shade: [.92, .6]   // der weiße Teller reicht weit nach links: dort stärker abdunkeln
 };
 const cov = $('cover');
@@ -166,7 +168,6 @@ let layer = null;   // Ebene des aktuellen Titelbilds. Beim Wechsel blendet die 
 // und der Clip beginnt; bleibt es aus, steht das Standbild.
 function coverSet(c) {
   stage.classList.toggle('has-cover', !!c);
-  stage.classList.toggle('teilbild', !!(c && c.mobileH));   // am Handy liegt das Foto als Band im oberen Teil – das große Wort rückt mit
   if (!c) { cov.querySelectorAll('video').forEach(v => v.pause()); return; }
   if (cov.dataset.src === c.video) { coverVisible(true); return; }
   cov.dataset.src = c.video;
@@ -179,7 +180,6 @@ function coverSet(c) {
   el.className = 'clayer' + (c.mobileH ? ' part' : '') + (frei && !still ? ' sharp' : '');
   el.style.setProperty('--cx', c.focus || '50%');
   el.style.setProperty('--ch', c.mobileH || '100%');
-  el.style.setProperty('--ct', c.mobileTop || '0px');
   ['--c1', '--c2', '--c3'].forEach((k, n) => { if (c.shade && c.shade[n] != null) el.style.setProperty(k, c.shade[n]); });
   el.innerHTML = `<div class="zoom"><img${klein ? '' : cors} src="${klein || c.poster}" alt="">` + (still ? '' : '<div class="vids">' + `<video${cors} muted playsinline preload="auto" src="${c.video}"></video>`.repeat(2) + '</div>') + '</div>';
   cov.appendChild(el);

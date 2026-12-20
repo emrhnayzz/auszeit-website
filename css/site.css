@@ -549,7 +549,9 @@ body:not(.s-karte) .zweiter{display:block}
 @media (max-width:760px){
   .arrow,.kick{display:none}
   .word span{--wy:-29svh}
-  .teilbild .word span{--wy:-23svh}
+  /* Titelbild am Handy: das große Wort beginnt bei jedem Bild auf derselben Linie gleich unter der Kopfzeile, egal wie hoch es ausfällt */
+  .has-cover .word{place-items:start center}
+  .has-cover .word span{--wy:calc(var(--kopf) + 4px)}
   .dish{top:38%;width:min(40svh,74vw);translate:-50% -50%}
   .info{left:20px;right:20px;top:calc(38% + min(20svh,37vw) + 14px);bottom:auto;max-width:none;text-align:center}
   .info h1{font-size:23px}
@@ -564,7 +566,8 @@ body:not(.s-karte) .zweiter{display:block}
   .has-cover .info{top:auto;bottom:96px;max-width:none;text-align:left}
   .has-cover .info h1{font-size:clamp(32px,9.6vw,42px)}
   .has-cover .ab{font-size:15px}
-  .clayer.part img,.clayer.part video,.clayer.part canvas{top:var(--ct,0);height:var(--ch);-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 80%,transparent)}
+  /* Querformat am Handy: das Bild beginnt am oberen Rand, reicht bis zur Höhe --ch und läuft nach unten in den dunklen Grund aus */
+  .clayer.part img,.clayer.part video,.clayer.part canvas{height:var(--ch);-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
   .clayer::after{background:linear-gradient(0deg,rgba(15,8,5,.92),rgba(15,8,5,.62) 34%,rgba(15,8,5,0) 60%),linear-gradient(180deg,rgba(15,8,5,.6),rgba(15,8,5,0) 20%)}
   .ab{margin-bottom:12px;font-size:14px}
   .cta{height:44px}
